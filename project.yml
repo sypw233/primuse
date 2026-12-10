@@ -46,6 +46,10 @@ packages:
   SwiftNIO:
     url: https://github.com/apple/swift-nio.git
     from: "2.74.0"
+  # iOS 5 拟物皮组件库（本地包，不发布）。只做外观：按钮、列表、进度条、标签栏等，
+  # 迁移方案见 Docs/SkeuoUI-Migration-Plan.md。
+  SkeuoUI:
+    path: SkeuoUI
   # libnfs 8.0.0 的源码随仓库(scripts/update-libnfs.sh 导入),由 Xcode 直接编译。
   LibNFS:
     path: Vendor/LibNFS
@@ -192,6 +196,8 @@ targets:
       - package: GRDB
         product: GRDB-dynamic
         embed: true
+      - package: SkeuoUI
+        product: SkeuoUI
       - package: AMSMB2
         embed: true
       - package: Citadel
