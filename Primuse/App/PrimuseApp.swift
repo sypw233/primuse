@@ -2733,14 +2733,23 @@ struct PrimuseApp: App {
 private struct IOSAppRootContent: View {
     @AppStorage(AppThemePreferences.iOSAppearanceKey)
     private var appearanceRawValue = IOSAppearancePreference.system.rawValue
+    /// iOS 5 外观总开关。默认开；置 false 就回到原版界面，数据与播放器完全不受影响。
+    @AppStorage("skeuoIOS5UI")
+    private var skeuoIOS5UI = true
 
     var body: some View {
         let appearance = IOSAppearancePreference(rawValue: appearanceRawValue) ?? .system
-        ContentView(homeModel: AppServices.shared.takeInitialHomeModel())
-            .environment(\.pmIsPhoneIdiom, UIDevice.current.userInterfaceIdiom == .phone)
-            .preferredColorScheme(appearance.colorScheme)
-            .modifier(IOSWindowAppearanceModifier(preference: appearance))
-            .modifier(ExternalDisplaySceneAccessoryModifier())
+        Group {
+            if skeuoIOS5UI {
+                SkeuoIOS5Root(homeModel: AppServices.shared.takeInitialHomeModel())
+            } else {
+                ContentView(homeModel: AppServices.shared.takeInitialHomeModel())
+            }
+        }
+        .environment(\.pmIsPhoneIdiom, UIDevice.current.userInterfaceIdiom == .phone)
+        .preferredColorScheme(appearance.colorScheme)
+        .modifier(IOSWindowAppearanceModifier(preference: appearance))
+        .modifier(ExternalDisplaySceneAccessoryModifier())
     }
 }
 

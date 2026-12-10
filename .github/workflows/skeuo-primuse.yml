@@ -1,0 +1,59 @@
+name: Skeuo Primuse Build
+
+# 只验证主 App 能不能带着 SkeuoUI 外壳编译通过（真机架构，不签名）。
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: "macOS runner 标签"
+        required: false
+        default: "macos-15-intel"
+  push:
+    paths:
+      - "Primuse/Views/Skeuo/**"
+      - "Primuse/App/PrimuseApp.swift"
+      - "SkeuoUI/**"
+      - "project.yml"
+      - ".github/workflows/skeuo-primuse.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    timeout-minutes: 70
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
+          xcodegen --version
+
+      - name: Generate Xcode project
+        run: xcodegen generate --spec project.yml
+
+      - name: Build Primuse (iOS device, unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project Primuse.xcodeproj \
+            -target Primuse \
+            -configuration Debug \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            2>&1 | tee primuse-build.log | tail -160
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: primuse-build-log
+          path: primuse-build.log
+          if-no-files-found: ignore
