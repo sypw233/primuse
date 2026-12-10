@@ -44,9 +44,9 @@ struct LibraryScreen: View {
             SkeuoMiniPlayerBar(title: "Ferry Song", artist: "The Coastline", isPlaying: true)
             SkeuoTabBar(selection: $tab, items: [
                 SkeuoTabItem(title: "播放列表", systemImage: "music.note.list"),
-                SkeuoTabItem(title: "艺人", systemImage: "mic"),
+                SkeuoTabItem(title: "艺人", systemImage: "person.fill"),
                 SkeuoTabItem(title: "歌曲", systemImage: "music.note"),
-                SkeuoTabItem(title: "专辑", systemImage: "rectangle.stack"),
+                SkeuoTabItem(title: "专辑", systemImage: "opticaldisc"),
                 SkeuoTabItem(title: "更多", systemImage: "ellipsis")
             ])
         }
@@ -73,9 +73,19 @@ struct LibraryScreen: View {
 2. **按下要立刻有反馈**：列表行手指按下就整行变蓝，不等抬手；按钮按下缩到 0.96。iOS 5 的手感来自这个「即时」。
 3. **蓝色只有一个**：`SkeuoColor.accent`。要跟随主题就改它的来源，不要在页面里自己调蓝。
 
+## 可交互参考实现
+
+[`SkeuoDemo`](../SkeuoDemo) 不是静态展厅，而是一个能点、能播、能拖进度条的五标签播放器：歌曲列表、搜索、专辑网格、Cover Flow、迷你条、正在播放页都用这套组件拼出来。看效果先跑它：
+
+```bash
+cd SkeuoDemo && xcodegen generate
+xcodebuild -project SkeuoDemo.xcodeproj -scheme SkeuoDemo \
+  -destination 'platform=iOS Simulator,name=iPhone 16 Pro' build
+```
+
 ## 与 Primuse 的对接
 
-见 [`Docs/SkeuoUI-Migration-Plan.md`](../Docs/SkeuoUI-Migration-Plan.md)：五批改造、文件级落点、可复用资产清单、回退方案。
+见 [`Docs/SkeuoUI-Migration-Plan.md`](../Docs/SkeuoUI-Migration-Plan.md) 与 [`Docs/SkeuoUI-Integration.md`](../Docs/SkeuoUI-Integration.md)：五批改造、播放状态桥接、开关式回滚。
 
 ## 设计稿
 

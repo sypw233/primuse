@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 // MARK: - 演示数据

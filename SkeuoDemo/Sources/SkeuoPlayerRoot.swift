@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 import SkeuoUI
 
@@ -257,7 +258,7 @@ private struct NowPlayingScreen: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            SkeuoNavigationBar(artist: player.current.artist, title: player.current.title, album: player.current.album) {
+            SkeuoNavigationBar(title: player.current.title, artist: player.current.artist, album: player.current.album) {
                 SkeuoBackButton("返回", action: onBack)
             } trailing: {
                 SkeuoButton(systemImage: "list.bullet", kind: .glass, action: onQueue)
