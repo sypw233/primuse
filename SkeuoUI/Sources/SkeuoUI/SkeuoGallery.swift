@@ -41,7 +41,7 @@ public struct SkeuoGalleryView: View {
     public var body: some View {
         VStack(spacing: 0) {
             SkeuoNavigationBar(title: tab == 2 ? "歌曲" : "专辑") {
-                SkeuoBackButton {}
+                SkeuoBackButton("返回") {}
             } trailing: {
                 SkeuoButton(tab == 2 ? "导入" : "封面流") {}
             }
@@ -78,7 +78,7 @@ public struct SkeuoGalleryView: View {
                 SkeuoTabItem(title: "更多", systemImage: "ellipsis")
             ])
         }
-        .background(Color.black)
+        .background(Color.black.ignoresSafeArea())
     }
 
     private var songListSection: some View {

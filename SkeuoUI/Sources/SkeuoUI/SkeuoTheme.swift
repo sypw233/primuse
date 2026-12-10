@@ -50,7 +50,7 @@ public enum SkeuoMetrics {
 public enum SkeuoColor {
     // 亮面导航栏：设计图实测剖面（@3x，x=250）
     // 14% #D9E6F3 → 26% #B3CBE4 → 45% #333442 → 50% #121320 → 80% #0A0B10。
-    public static let navBarTop = Color(red: 0.910, green: 0.949, blue: 0.984)
+    public static let navBarTop = Color(red: 0.788, green: 0.788, blue: 0.808)
     public static let navBarUpper = Color(red: 0.851, green: 0.902, blue: 0.953)
     public static let navBarGloss = Color(red: 0.702, green: 0.796, blue: 0.894)
     public static let navBarMid = Color(red: 0.220, green: 0.251, blue: 0.310)

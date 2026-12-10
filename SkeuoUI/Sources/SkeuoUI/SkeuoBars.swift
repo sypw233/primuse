@@ -94,18 +94,20 @@ public extension SkeuoNavigationBar where Leading == SkeuoBackButton, Trailing =
 
 /// 左上角那块亮面箭头。没有 action 时自动隐藏（根页面）。
 public struct SkeuoBackButton: View {
+    public var title: String?
     public var action: (() -> Void)?
 
-    public init(action: (() -> Void)? = nil) {
+    public init(_ title: String? = nil, action: (() -> Void)? = nil) {
+        self.title = title
         self.action = action
     }
 
     public var body: some View {
         if let action {
-            SkeuoButton(systemImage: "chevron.left", kind: .glass) { action() }
-                .frame(width: 42)
+            SkeuoButton(title, systemImage: "chevron.left", kind: .glass) { action() }
+                .frame(minWidth: title == nil ? 42 : 74)
         } else {
-            Color.clear.frame(width: 42, height: 29)
+            Color.clear.frame(width: title == nil ? 42 : 74, height: 29)
         }
     }
 }
