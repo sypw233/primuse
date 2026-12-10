@@ -1,6 +1,6 @@
 # 用 GitHub Actions 跑 UI 验收
 
-SwiftUI 在 Linux 上编译不了，所以验收放进 Actions 的 macOS 机器：把 `SkeuoGalleryView` 装进一个只依赖 `SkeuoUI` 的极简 App（`SkeuoDemo/`），在 **iPhone 16 Pro 模拟器**里跑起来截图，再和 `Docs/Design/Components/` 的设计图裁成并排对照。
+SwiftUI 在 Linux 上编译不了，所以验收放进 Actions 的 macOS 机器：把 `SkeuoDemo` 装进模拟器，在 **iPhone 16 Pro** 里依次跑 `songs` / `nowplaying` / `albums` / `gallery` 四个屏幕并截图，再和 `Docs/Design/` 的设计图并排对照。
 
 ## 为什么不构建 Primuse 主工程
 
@@ -13,10 +13,11 @@ SwiftUI 在 Linux 上编译不了，所以验收放进 Actions 的 macOS 机器�
 1. `xcodegen generate`（在 `SkeuoDemo/` 里）
 2. 找一台可用的 iPhone 模拟器，优先 `iPhone 16 Pro`，退到 `iPhone 16`、`iPhone 15 Pro`
 3. `xcodebuild build`，`CODE_SIGNING_ALLOWED=NO`
-4. `simctl` 启动模拟器，状态栏固定成 9:41 / 满电 / 满格（和设计图一致），安装并启动
-5. `simctl io screenshot` 截 1206×2622 的整屏
-6. `Tools/compare_shot.py` 自动找导航栏、按安全区裁标签栏，和设计图并排拼成 `compare-nav.png`、`compare-tab.png`，并算一个平均绝对色差 `metrics.json`
-7. 上传 `out/` 作为 artifact
+4. `simctl` 启动模拟器，状态栏固定成 9:41 / 满电 / 满格（和设计图一致），安装
+5. 用 `SIMCTL_CHILD_SKEUO_SCREEN=<screen>` 启动四次，每次 `simctl io screenshot` 截 1206×2622 的整屏
+6. `Tools/compare_shot.py` 裁导航栏/标签栏并与组件设计图并排，输出 `compare-nav.png`、`compare-tab.png`、`metrics.json`
+7. `Tools/contact_sheet.py` 拼 2×2 联络表 `sheet.png`；`Tools/compare_screens.py` 生成 `compare-songs.png`、`compare-nowplaying.png`、`compare-albums.png`
+8. 上传 `out/` 作为 artifact
 
 ## 本地等价命令
 
@@ -28,9 +29,10 @@ xcodebuild build -project SkeuoDemo.xcodeproj -scheme SkeuoDemo \
   -derivedDataPath build CODE_SIGNING_ALLOWED=NO
 xcrun simctl boot 'iPhone 16 Pro' && open -a Simulator
 xcrun simctl install booted build/Build/Products/Debug-iphonesimulator/SkeuoDemo.app
-xcrun simctl launch booted com.welape.SkeuoDemo
-xcrun simctl io booted screenshot gallery.png
-python3 ../Tools/compare_shot.py gallery.png ../Docs/Design/Components out
+SIMCTL_CHILD_SKEUO_SCREEN=songs xcrun simctl launch --terminate-running booted com.welape.SkeuoDemo
+xcrun simctl io booted screenshot songs.png
+python3 ../Tools/compare_shot.py songs.png ../Docs/Design/Components out
+python3 ../Tools/contact_sheet.py out out/sheet.png
 ```
 
 ## 怎么读结果
@@ -47,4 +49,10 @@ python3 ../Tools/compare_shot.py gallery.png ../Docs/Design/Components out
 gh workflow run skeuo-ui.yml --repo sypw233/primuse
 ```
 
-runner 用的是 `macos-26`（这个账号此前成功出过 iOS 截图的那台）。2026-12-10 下午连续三次触发都停在 queued，15 分钟后被 GitHub 取消（`macos-15` 同样，`macos-14` 直接不可用）——是 macOS 池排队，不是工作流本身报错：job 的 `steps` 为空、`runner_name` 为空。等池子空闲时重跑即可，代码与产物路径都已经固定。
+runner 默认 `macos-15`，`workflow_dispatch` 可传 `runner` 覆盖。2026-12-10 下午连续多次触发都停在 queued（`macos-15` / `macos-26` 同样，`macos-14` 不可用），是 macOS 池排队，不是工作流报错：job 的 `steps` 为空、`runner_name` 为空。当天 17:20 与 15:0x 各抢到过一次，说明池子会间歇放量；等空闲时重跑即可。
+
+## 已有产物
+
+- `Docs/CI/gallery.png`：修复后的组件展厅实拍（1206×2622）。
+- `Docs/CI/compare-nav.png` / `compare-tab.png`：导航栏、标签栏与设计图并排。
+- `Docs/CI/metrics.json`：`nav_mae` / `tab_mae`，只用于发现整条色偏。

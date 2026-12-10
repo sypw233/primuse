@@ -269,7 +269,19 @@ private struct NowPlayingScreen: View {
                 .aspectRatio(1, contentMode: .fit)
                 .frame(maxWidth: .infinity)
 
-            Spacer(minLength: 0)
+            Spacer(minLength: 4)
+
+            panel
+                .padding(.horizontal, 6)
+                .padding(.bottom, 6)
+        }
+        .background(SkeuoColor.nowPlayingBase.ignoresSafeArea())
+        .preferredColorScheme(.dark)
+    }
+
+    private var panel: some View {
+        VStack(spacing: 6) {
+            queueRow
 
             SkeuoProgressBar(
                 progress: Binding(
@@ -284,21 +296,118 @@ private struct NowPlayingScreen: View {
                     scrub = 0
                 }
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
 
-            SkeuoTransportBand(
-                isPlaying: player.isPlaying,
-                onPrevious: { player.previous() },
-                onPlayPause: { player.toggle() },
-                onNext: { player.next() }
-            )
+            actionRow
+
+            transportRow
 
             SkeuoVolumeBar(volume: $player.volume)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
+                .padding(.horizontal, 2)
+                .padding(.bottom, 2)
         }
-        .background(SkeuoColor.nowPlayingBase.ignoresSafeArea())
-        .preferredColorScheme(.dark)
+        .padding(.top, 8)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(SkeuoSurface.panel)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.14), lineWidth: 1)
+                )
+                .shadow(color: .black.opacity(0.5), radius: 4, y: 2)
+        )
+    }
+
+    private var queueRow: some View {
+        HStack(spacing: 18) {
+            Button { player.previous() } label: {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(SkeuoColor.textOnDarkSecondary)
+            }
+            .buttonStyle(.plain)
+
+            Text("\(player.index + 1) / \(player.songs.count)")
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(SkeuoColor.textOnDarkSecondary)
+                .monospacedDigit()
+
+            Button { player.next() } label: {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(SkeuoColor.textOnDarkSecondary)
+            }
+            .buttonStyle(.plain)
+        }
+        .frame(height: 14)
+    }
+
+    private var actionRow: some View {
+        HStack(spacing: 0) {
+            actionButton("repeat", "重复", active: player.repeatMode) { player.repeatMode.toggle() }
+            actionButton("heart", "喜欢", active: false) {}
+            actionButton("atom", "Genius", active: false) {}
+            actionButton("shuffle", "随机", active: player.shuffle) { player.shuffle.toggle() }
+        }
+        .padding(.horizontal, 6)
+    }
+
+    private func actionButton(_ icon: String, _ title: String, active: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 1) {
+                Image(systemName: icon)
+                    .font(.system(size: 17, weight: .regular))
+                    .frame(height: 21)
+                Text(title)
+                    .font(.system(size: 9, weight: .medium))
+            }
+            .foregroundStyle(active ? SkeuoColor.accent : SkeuoColor.textOnDarkSecondary)
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var transportRow: some View {
+        HStack(spacing: 0) {
+            transport("backward.end.fill", size: 24) { player.previous() }
+            playButton
+            transport("forward.end.fill", size: 24) { player.next() }
+            transport("airplayaudio", size: 22) {}
+        }
+        .frame(height: 62)
+        .padding(.horizontal, 12)
+    }
+
+    private func transport(_ icon: String, size: CGFloat, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.system(size: size, weight: .semibold))
+                .foregroundStyle(SkeuoColor.textOnDark)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var playButton: some View {
+        Button { player.toggle() } label: {
+            ZStack {
+                Circle()
+                    .fill(
+                        LinearGradient(
+                            colors: [Color(white: 0.72), Color(white: 0.46), Color(white: 0.36)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+                    .overlay(Circle().strokeBorder(Color.white.opacity(0.55), lineWidth: 1))
+                    .shadow(color: .black.opacity(0.55), radius: 3, y: 1)
+                Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                    .font(.system(size: 24, weight: .bold))
+                    .foregroundStyle(Color(white: 0.12))
+                    .offset(x: player.isPlaying ? 0 : 2)
+            }
+            .frame(width: 58, height: 58)
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity)
     }
 }
