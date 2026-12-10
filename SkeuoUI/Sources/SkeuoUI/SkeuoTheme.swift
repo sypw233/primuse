@@ -50,12 +50,14 @@ public enum SkeuoMetrics {
 public enum SkeuoColor {
     // 亮面导航栏：设计图实测剖面（@3x，x=250）
     // 14% #D9E6F3 → 26% #B3CBE4 → 45% #333442 → 50% #121320 → 80% #0A0B10。
-    public static let navBarTop = Color(red: 0.788, green: 0.788, blue: 0.808)
-    public static let navBarUpper = Color(red: 0.851, green: 0.902, blue: 0.953)
-    public static let navBarGloss = Color(red: 0.702, green: 0.796, blue: 0.894)
-    public static let navBarMid = Color(red: 0.220, green: 0.251, blue: 0.310)
-    public static let navBarLower = Color(red: 0.051, green: 0.063, blue: 0.098)
-    public static let navBarBase = Color(red: 0.027, green: 0.031, blue: 0.055)
+    // 深色金属导航：顶边一道银线，主体从 #5A5A5E 压到 #26262A，底边再由 overlay 提亮。
+    // 取自设计图 01/04 的纵向取样（y=190…290 亮度 121→39），不是浅色顶。
+    public static let navBarTop = Color(white: 0.80)
+    public static let navBarUpper = Color(white: 0.46)
+    public static let navBarGloss = Color(white: 0.36)
+    public static let navBarMid = Color(white: 0.25)
+    public static let navBarLower = Color(white: 0.18)
+    public static let navBarBase = Color(white: 0.145)
 
     /// 标签栏底色与选中态（设计图 02 实测）
     public static let tabBarTop = Color(red: 0.184, green: 0.184, blue: 0.192)
@@ -144,10 +146,10 @@ public enum SkeuoSurface {
     public static let navBar = LinearGradient(
         stops: [
             .init(color: SkeuoColor.navBarTop, location: 0.0),
-            .init(color: SkeuoColor.navBarUpper, location: 0.13),
-            .init(color: SkeuoColor.navBarGloss, location: 0.26),
-            .init(color: SkeuoColor.navBarMid, location: 0.45),
-            .init(color: SkeuoColor.navBarLower, location: 0.52),
+            .init(color: SkeuoColor.navBarUpper, location: 0.07),
+            .init(color: SkeuoColor.navBarGloss, location: 0.22),
+            .init(color: SkeuoColor.navBarMid, location: 0.55),
+            .init(color: SkeuoColor.navBarLower, location: 0.85),
             .init(color: SkeuoColor.navBarBase, location: 1.0)
         ],
         startPoint: .top,

@@ -40,7 +40,7 @@ struct SkeuoPlayerRoot: View {
         ZStack {
             VStack(spacing: 0) {
                 SkeuoNavigationBar(title: navTitle) {
-                    SkeuoBackButton("返回") {}
+                    EmptyView()
                 } trailing: {
                     SkeuoButton(tab == 3 ? "封面流" : "编辑") {}
                 }
@@ -118,10 +118,14 @@ struct SkeuoPlayerRoot: View {
     private var songs: some View {
         VStack(spacing: 0) {
             SkeuoSearchStrip {
-                SkeuoSearchField(text: $search, placeholder: "搜索歌曲")
+                HStack(spacing: 8) {
+                    SkeuoSearchField(text: $search, placeholder: "搜索歌曲")
+                    SkeuoButton("取消", kind: .glass) { search = "" }
+                        .frame(width: 54)
+                }
             }
 
-            ZStack(alignment: .trailing) {
+            HStack(spacing: 0) {
                 SkeuoList {
                     ForEach(Array(filteredSongs.enumerated()), id: \.element.id) { i, song in
                         SkeuoListRow(
@@ -137,7 +141,7 @@ struct SkeuoPlayerRoot: View {
                 }
                 if search.isEmpty {
                     SkeuoIndexRail(letters: Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ").map(String.init)) { _ in }
-                        .padding(.trailing, 2)
+                        .frame(width: 14)
                 }
             }
         }
