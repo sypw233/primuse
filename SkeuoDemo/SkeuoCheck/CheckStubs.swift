@@ -16,6 +16,9 @@ final class AudioPlayerService {
     var isPlaying = false
     var currentTime: TimeInterval = 0
     var duration: TimeInterval = 0
+}
+
+extension AudioPlayerService {
     func togglePlayPause() {}
     func seek(to time: TimeInterval, startPlaying: Bool?) {}
     func handleRemotePreviousTrackCommand() -> Bool { false }
