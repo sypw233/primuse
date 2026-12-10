@@ -7,12 +7,21 @@ public struct SkeuoAlbum: Identifiable, Hashable {
     public var title: String
     public var artist: String
     public var artwork: Image?
+    /// 没有真实封面时，用这个色相生成一张有色彩的占位封面；nil 则退回灰阶。
+    public var tint: Color?
 
-    public init(id: String = UUID().uuidString, title: String, artist: String, artwork: Image? = nil) {
+    public init(
+        id: String = UUID().uuidString,
+        title: String,
+        artist: String,
+        artwork: Image? = nil,
+        tint: Color? = nil
+    ) {
         self.id = id
         self.title = title
         self.artist = artist
         self.artwork = artwork
+        self.tint = tint
     }
 
     public static func == (lhs: SkeuoAlbum, rhs: SkeuoAlbum) -> Bool { lhs.id == rhs.id }

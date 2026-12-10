@@ -71,7 +71,7 @@ jobs:
             -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
-            2>&1 | tee build.log | tail -40
+            2>&1 | tee build.log | tail -120
 
       - name: Boot, install, screenshot
         run: |
@@ -101,9 +101,18 @@ jobs:
           python3 Tools/contact_sheet.py out out/sheet.png
           python3 Tools/compare_screens.py . out
 
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: skeuo-build-log
+          path: SkeuoDemo/build.log
+          if-no-files-found: ignore
+
       - name: Upload screenshots
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: skeuo-ui-shots
           path: out/
-          if-no-files-found: error
+          if-no-files-found: ignore
