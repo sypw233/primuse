@@ -8,10 +8,26 @@ struct SkeuoIOS5Root: View {
     let homeModel: HomeView.Model
 
     @Environment(AudioPlayerService.self) private var player
+    @AppStorage("primuse.navigation.selectedTab.v1") private var selectedTab = 0
     @State private var showPlayer = false
 
     var body: some View {
         ContentView(homeModel: homeModel)
+            .toolbar(.hidden, for: .tabBar)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                SkeuoTabBar(
+                    selection: $selectedTab,
+                    items: [
+                        .init(title: "首页", systemImage: "house.fill"),
+                        .init(title: "资料库", systemImage: "music.note.list"),
+                        .init(title: "搜索", systemImage: "magnifyingglass"),
+                        .init(title: "设置", systemImage: "gearshape.fill")
+                    ],
+                    onReselect: { tab in
+                        if tab == selectedTab { selectedTab = tab }
+                    }
+                )
+            }
             .environment(\.pmIsPhoneIdiom, UIDevice.current.userInterfaceIdiom == .phone)
             .environment(AppServices.shared.playerService)
             .environment(AppServices.shared.musicLibrary)
