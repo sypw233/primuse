@@ -3665,7 +3665,7 @@ private struct NowPlayingTransitionEvidenceHost: View {
 struct SkeuoIOS5Root: View {
     let homeModel: HomeView.Model
 
-    @State private var player = AppServices.shared.playerService
+    @Environment(AudioPlayerService.self) private var player
     @State private var showPlayer = false
 
     var body: some View {

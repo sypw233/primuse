@@ -41,7 +41,7 @@ jobs:
           set -o pipefail
           xcodebuild build \
             -project Primuse.xcodeproj \
-            -scheme Primuse \
+            -scheme SkeuoPrimuse \
             -configuration Debug \
             -destination "generic/platform=iOS" \
             -derivedDataPath build \

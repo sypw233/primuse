@@ -68,6 +68,11 @@ packages:
     from: "0.29.0"
 
 schemes:
+  SkeuoPrimuse:
+    build:
+      targets:
+        Primuse: all
+        PrimuseKit: all
   CarPlayEditorUI:
     build:
       targets:
