@@ -76,18 +76,25 @@ final class DemoPlayer: ObservableObject {
 
 // MARK: - 封面占位
 
+enum DemoPalette {
+    static let covers: [Color] = [
+        Color(red: 0.20, green: 0.45, blue: 0.55),
+        Color(red: 0.72, green: 0.46, blue: 0.24),
+        Color(red: 0.55, green: 0.25, blue: 0.35),
+        Color(red: 0.30, green: 0.50, blue: 0.28)
+    ]
+
+    static func tint(for album: String) -> Color {
+        covers[abs(album.hashValue) % covers.count]
+    }
+}
+
 struct DemoArtwork: View {
     let album: String
 
     private var palette: [Color] {
-        let palettes: [[Color]] = [
-            [Color(red: 0.20, green: 0.45, blue: 0.55), Color(red: 0.05, green: 0.12, blue: 0.18)],
-            [Color(red: 0.72, green: 0.46, blue: 0.24), Color(red: 0.20, green: 0.10, blue: 0.06)],
-            [Color(red: 0.55, green: 0.25, blue: 0.35), Color(red: 0.12, green: 0.05, blue: 0.10)],
-            [Color(red: 0.30, green: 0.50, blue: 0.28), Color(red: 0.06, green: 0.12, blue: 0.07)]
-        ]
-        let seed = abs(album.hashValue) % palettes.count
-        return palettes[seed]
+        let base = DemoPalette.tint(for: album)
+        return [base.opacity(0.95), base.opacity(0.35)]
     }
 
     var body: some View {

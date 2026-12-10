@@ -22,14 +22,16 @@ public struct SkeuoAlbum: Identifiable, Hashable {
 /// 没有封面时的占位：深灰渐变 + 一个音符，比纯色块更像当年的默认封面。
 public struct SkeuoArtworkPlaceholder: View {
     public var cornerRadius: CGFloat
+    public var tint: Color?
 
-    public init(cornerRadius: CGFloat = 2) {
+    public init(cornerRadius: CGFloat = 2, tint: Color? = nil) {
         self.cornerRadius = cornerRadius
+        self.tint = tint
     }
 
     public var body: some View {
         LinearGradient(
-            colors: [Color(white: 0.42), Color(white: 0.22)],
+            colors: tint.map { [$0.opacity(0.92), $0.opacity(0.45)] } ?? [Color(white: 0.42), Color(white: 0.22)],
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )
@@ -97,7 +99,7 @@ public struct SkeuoAlbumGrid: View {
                 .skeuoBevel(cornerRadius: 2, light: 0.5, dark: 0.5)
                 .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
         } else {
-            SkeuoArtworkPlaceholder()
+            SkeuoArtworkPlaceholder(tint: album.tint)
                 .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
         }
     }
@@ -158,7 +160,7 @@ public struct SkeuoCoverFlow: View {
                 if let image = album.artwork {
                     image.resizable().scaledToFill()
                 } else {
-                    SkeuoArtworkPlaceholder(cornerRadius: 1)
+                    SkeuoArtworkPlaceholder(cornerRadius: 1, tint: album.tint)
                 }
             }
             .frame(width: side, height: side)
@@ -170,7 +172,7 @@ public struct SkeuoCoverFlow: View {
                 if let image = album.artwork {
                     image.resizable().scaledToFill()
                 } else {
-                    SkeuoArtworkPlaceholder(cornerRadius: 1)
+                    SkeuoArtworkPlaceholder(cornerRadius: 1, tint: album.tint)
                 }
             }
             .frame(width: side, height: side * 0.42)

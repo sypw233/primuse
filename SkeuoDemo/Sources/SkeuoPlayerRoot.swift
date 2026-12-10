@@ -32,7 +32,12 @@ struct SkeuoPlayerRoot: View {
         var seen = Set<String>()
         return player.songs.compactMap { song in
             guard seen.insert(song.album).inserted else { return nil }
-            return SkeuoAlbum(id: song.album, title: song.album, artist: song.artist)
+            return SkeuoAlbum(
+                id: song.album,
+                title: song.album,
+                artist: song.artist,
+                tint: DemoPalette.tint(for: song.album)
+            )
         }
     }
 
