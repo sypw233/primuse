@@ -136,9 +136,9 @@ public struct SkeuoGalleryView: View {
             }
 
             sectionLabel("控制带")
-            SkeuoTransportBand(isPlaying: isPlaying) {
+            SkeuoTransportBand(isPlaying: isPlaying, onPlayPause: {
                 isPlaying.toggle()
-            }
+            })
         }
         .padding(.bottom, 16)
         .background(SkeuoSurface.chrome)

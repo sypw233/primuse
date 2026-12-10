@@ -44,6 +44,8 @@ struct SkeuoPlayerRoot: View {
 
     var body: some View {
         ZStack {
+            Color.black.ignoresSafeArea()
+
             VStack(spacing: 0) {
                 SkeuoNavigationBar(title: navTitle) {
                     EmptyView()
@@ -80,8 +82,7 @@ struct SkeuoPlayerRoot: View {
                     .zIndex(3)
             }
         }
-        .background(Color.black.ignoresSafeArea())
-        .preferredColorScheme(.light)
+        .preferredColorScheme(.dark)
         .onReceive(ticker) { _ in player.tick() }
     }
 
