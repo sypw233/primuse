@@ -3,21 +3,40 @@ import UIKit
 
 // MARK: - 尺寸
 
-/// iOS 5 的关键尺寸。全部集中在一处，页面与组件都只引用这里，
-/// 改一个数就是全站同步——不再出现「列表 43pt、导航栏 45pt」这类漂移。
+/// 尺寸以 iOS 5 官方手册为基线，按 iPhone 16 Pro 的 402×874pt 画布做现代化换算。
+/// 全部集中在一处，页面与组件都只引用这里，改一个数就是全站同步。
 public enum SkeuoMetrics {
+    // MARK: 画布（iPhone 16 Pro）
+    /// 逻辑画布 402×874pt，@3x 导出 1206×2622px。
+    public static let screenSize = CGSize(width: 402, height: 874)
+    /// 顶部安全区：状态栏 + 灵动岛，实测 59pt 量级。
+    public static let safeAreaTop: CGFloat = 59
+    /// 底部安全区：Home 指示条，34pt。
+    public static let safeAreaBottom: CGFloat = 34
+    /// 屏幕圆角 55pt，边缘内容需跟着裁切。
+    public static let screenCornerRadius: CGFloat = 55
+    /// 灵动岛 126×37pt，居中、距顶 11pt。
+    public static let dynamicIslandSize = CGSize(width: 126, height: 37)
+
+    // MARK: iOS 5 基线 + 现代修正
     public static let navBarHeight: CGFloat = 44
-    public static let tabBarHeight: CGFloat = 49
-    public static let rowHeight: CGFloat = 44
-    public static let darkRowHeight: CGFloat = 44
+    /// iOS 5 原为 49；全面屏把可点区抬到 56，安全区另加 34。
+    public static let tabBarHeight: CGFloat = 56
+    /// iOS 5 原为 44；现代字号 17pt 下 44 太挤，行高放到 52。
+    public static let rowHeight: CGFloat = 52
+    public static let darkRowHeight: CGFloat = 52
     public static let sectionHeaderHeight: CGFloat = 22
     public static let searchStripHeight: CGFloat = 44
-    public static let controlBandHeight: CGFloat = 46
+    public static let controlBandHeight: CGFloat = 52
     public static let volumeAreaHeight: CGFloat = 44
     public static let morePanelHeight: CGFloat = 104
     public static let embedInset: CGFloat = 9
     public static let cornerRadius: CGFloat = 10
     public static let hairline: CGFloat = 1
+    /// 滑块：槽 9、圆钮 iOS 5 是 23，现代抓握放到 26，命中区仍按 44 铺。
+    public static let sliderTrackHeight: CGFloat = 9
+    public static let sliderKnobSize: CGFloat = 26
+    public static let sliderHitArea: CGFloat = 44
     /// 播放页封面：通宽正方形，官方手册里就是这样铺满导航栏与控制带之间。
     public static func artworkSide(for width: CGFloat) -> CGFloat { width }
 }

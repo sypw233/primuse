@@ -17,7 +17,7 @@ public struct SkeuoSlider: View {
         value: Binding<Double>,
         isEnabled: Bool = true,
         trackHeight: CGFloat = 9,
-        knobDiameter: CGFloat = 23,
+        knobDiameter: CGFloat = 26,
         onEditingChanged: @escaping (Bool) -> Void = { _ in }
     ) {
         self._value = value
@@ -149,7 +149,7 @@ public struct SkeuoProgressBar: View {
                 .frame(minWidth: 34, alignment: .leading)
 
             SkeuoSlider(value: $progress, isEnabled: !isLive, onEditingChanged: onEditingChanged)
-                .frame(height: 23)
+                .frame(height: SkeuoMetrics.sliderKnobSize)
 
             if !isLive {
                 Text(remaining)
@@ -176,8 +176,8 @@ public struct SkeuoVolumeBar: View {
             Image(systemName: "speaker.fill")
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(SkeuoColor.textOnDarkSecondary)
-            SkeuoSlider(value: $volume, trackHeight: 9, knobDiameter: 23)
-                .frame(height: 23)
+            SkeuoSlider(value: $volume, trackHeight: 9, knobDiameter: 26)
+                .frame(height: SkeuoMetrics.sliderKnobSize)
             Image(systemName: "speaker.wave.3.fill")
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(SkeuoColor.textOnDarkSecondary)
