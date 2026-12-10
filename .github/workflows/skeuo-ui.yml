@@ -85,16 +85,19 @@ jobs:
           APP=$(find SkeuoDemo/build/Build/Products/Debug-iphonesimulator -maxdepth 1 -name 'SkeuoDemo.app' | head -1)
           test -n "$APP"
           xcrun simctl install "$UDID" "$APP"
-          xcrun simctl launch "$UDID" com.welape.SkeuoDemo
           mkdir -p out
-          sleep 6
-          xcrun simctl io "$UDID" screenshot out/gallery.png
-          sips -g pixelWidth -g pixelHeight out/gallery.png
+          for screen in songs nowplaying albums gallery; do
+            SIMCTL_CHILD_SKEUO_SCREEN="$screen" \
+              xcrun simctl launch --terminate-running "$UDID" com.welape.SkeuoDemo
+            sleep 4
+            xcrun simctl io "$UDID" screenshot "out/$screen.png"
+            sips -g pixelWidth -g pixelHeight "out/$screen.png"
+          done
 
       - name: Compare with design sheets
         run: |
           python3 -m pip install --quiet --break-system-packages pillow
-          python3 Tools/compare_shot.py out/gallery.png Docs/Design/Components out
+          python3 Tools/compare_shot.py out/songs.png Docs/Design/Components out
 
       - name: Upload screenshots
         uses: actions/upload-artifact@v4

@@ -7,9 +7,15 @@ import SkeuoUI
 struct SkeuoDemoApp: App {
     var body: some Scene {
         WindowGroup {
-            SkeuoGalleryView()
-                .preferredColorScheme(.light)
-                .statusBarHidden(false)
+            Group {
+                if ProcessInfo.processInfo.environment["SKEUO_SCREEN"] == "gallery" {
+                    SkeuoGalleryView()
+                        .preferredColorScheme(.light)
+                } else {
+                    SkeuoPlayerRoot()
+                }
+            }
+            .statusBarHidden(false)
         }
     }
 }
