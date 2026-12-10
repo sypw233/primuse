@@ -1,0 +1,103 @@
+name: Skeuo UI Verify
+
+# 只构建 SkeuoDemo（仅依赖本地 SkeuoUI 包），在 iPhone 16 Pro 模拟器上跑起来截图，
+# 再把截图和 Docs/Design/Components 的设计图裁成并排对照图。Primuse 主工程不参与，
+# 避免为了看一个组件去拉 GRDB / SwiftNIO 那一堆依赖。
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "SkeuoUI/**"
+      - "SkeuoDemo/**"
+      - "Docs/Design/Components/**"
+      - ".github/workflows/skeuo-ui.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skeuo-ui-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: macos-15
+    timeout-minutes: 40
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
+          xcodegen --version
+
+      - name: Generate demo project
+        working-directory: SkeuoDemo
+        run: xcodegen generate
+
+      - name: Pick iPhone 16 Pro simulator
+        id: sim
+        run: |
+          UDID=$(xcrun simctl list devices available --json | python3 -c "
+          import json,sys
+          data=json.load(sys.stdin)
+          want=['iPhone 16 Pro','iPhone 16','iPhone 15 Pro']
+          found={}
+          for runtime,devices in data['devices'].items():
+              if 'iOS' not in runtime: continue
+              for d in devices:
+                  if d.get('isAvailable'): found.setdefault(d['name'], d['udid'])
+          for name in want:
+              if name in found:
+                  print(found[name]); break
+          else:
+              print(next(iter(found.values())) if found else '')
+          ")
+          test -n "$UDID" || { echo "no iPhone simulator"; exit 1; }
+          echo "使用模拟器 $UDID"
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+
+      - name: Build demo app
+        working-directory: SkeuoDemo
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project SkeuoDemo.xcodeproj \
+            -scheme SkeuoDemo \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee build.log | tail -40
+
+      - name: Boot, install, screenshot
+        run: |
+          set -euo pipefail
+          UDID="${{ steps.sim.outputs.udid }}"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override \
+            --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
+            --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+          APP=$(find SkeuoDemo/build/Build/Products/Debug-iphonesimulator -maxdepth 1 -name 'SkeuoDemo.app' | head -1)
+          test -n "$APP"
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl launch "$UDID" com.welape.SkeuoDemo
+          mkdir -p out
+          sleep 6
+          xcrun simctl io "$UDID" screenshot out/gallery.png
+          sips -g pixelWidth -g pixelHeight out/gallery.png
+
+      - name: Compare with design sheets
+        run: |
+          python3 -m pip install --quiet --break-system-packages pillow
+          python3 Tools/compare_shot.py out/gallery.png Docs/Design/Components out
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: skeuo-ui-shots
+          path: out/
+          if-no-files-found: error

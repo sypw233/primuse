@@ -1,0 +1,40 @@
+name: SkeuoDemo
+options:
+  bundleIdPrefix: com.welape
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+
+packages:
+  SkeuoUI:
+    path: ../SkeuoUI
+
+targets:
+  SkeuoDemo:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+    dependencies:
+      - package: SkeuoUI
+        product: SkeuoUI
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.welape.SkeuoDemo
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        CODE_SIGNING_ALLOWED: NO
+        TARGETED_DEVICE_FAMILY: "1"
+
+schemes:
+  SkeuoDemo:
+    build:
+      targets:
+        SkeuoDemo: all
+    run:
+      config: Debug
