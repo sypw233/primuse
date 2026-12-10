@@ -270,7 +270,7 @@ enum SkeuoIOS5Appearance {
         let nav = UINavigationBar.appearance()
         nav.setBackgroundImage(gradient([UIColor(white: 0.80, alpha: 1),
                                          UIColor(white: 0.36, alpha: 1),
-                                         UIColor(white: 0.18, alpha: 1)]), for: .default)
+                                         UIColor(white: 0.18, alpha: 1)]), for: .any, barMetrics: .default)
         nav.titleTextAttributes = [
             .foregroundColor: UIColor.white,
             .font: UIFont.boldSystemFont(ofSize: 17)
@@ -279,7 +279,7 @@ enum SkeuoIOS5Appearance {
 
         let tab = UITabBar.appearance()
         tab.setBackgroundImage(gradient([UIColor(white: 0.18, alpha: 1),
-                                         UIColor(white: 0.06, alpha: 1)]), for: .default)
+                                         UIColor(white: 0.06, alpha: 1)]), for: .any, barMetrics: .default)
         tab.tintColor = UIColor(SkeuoColor.accent)
         tab.unselectedItemTintColor = UIColor(white: 0.66, alpha: 1)
         UITabBarItem.appearance().setTitleTextAttributes(
