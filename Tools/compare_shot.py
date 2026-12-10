@@ -62,7 +62,9 @@ def main():
 
     metrics = {"shot": shot.size}
 
-    nav_top = find_band(shot, 0, shot.height // 2, 3)
+    # 导航栏固定在「顶部安全区 59pt」下沿，@3x = 177 px；不再靠暗行猜，
+    # 否则全屏黑底时会把整个状态栏区当成导航栏。
+    nav_top = 59 * 3
     if nav_top is not None:
         nav = shot.crop((0, nav_top, shot.width, nav_top + 132))
         nav.save(out / "shot-nav.png")

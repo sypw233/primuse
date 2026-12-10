@@ -154,8 +154,8 @@ public struct SkeuoSearchField: View {
         .padding(.horizontal, 8)
         .frame(height: 30)
         .background(Color.white)
-        .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
-        .skeuoInset(cornerRadius: 15)
+        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+        .skeuoInset(cornerRadius: 9)
     }
 }
 

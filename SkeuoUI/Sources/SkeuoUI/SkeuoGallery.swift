@@ -41,11 +41,10 @@ public struct SkeuoGalleryView: View {
     public var body: some View {
         VStack(spacing: 0) {
             SkeuoNavigationBar(title: tab == 2 ? "歌曲" : "专辑") {
-                SkeuoBackButton()
+                SkeuoBackButton {}
             } trailing: {
                 SkeuoButton(tab == 2 ? "导入" : "封面流") {}
             }
-            .padding(.top, 44)   // 给状态栏留位；真机上用 safeAreaInset 更合适
 
             ScrollView {
                 VStack(spacing: 0) {
@@ -73,14 +72,13 @@ public struct SkeuoGalleryView: View {
 
             SkeuoTabBar(selection: $tab, items: [
                 SkeuoTabItem(title: "播放列表", systemImage: "music.note.list"),
-                SkeuoTabItem(title: "艺人", systemImage: "mic"),
+                SkeuoTabItem(title: "艺人", systemImage: "person.fill"),
                 SkeuoTabItem(title: "歌曲", systemImage: "music.note"),
-                SkeuoTabItem(title: "专辑", systemImage: "rectangle.stack"),
+                SkeuoTabItem(title: "专辑", systemImage: "opticaldisc"),
                 SkeuoTabItem(title: "更多", systemImage: "ellipsis")
             ])
         }
         .background(Color.black)
-        .ignoresSafeArea(edges: .bottom)
     }
 
     private var songListSection: some View {
