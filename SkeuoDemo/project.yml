@@ -33,6 +33,19 @@ targets:
         CODE_SIGNING_ALLOWED: NO
         TARGETED_DEVICE_FAMILY: "1"
 
+  SkeuoCheck:
+    type: framework
+    platform: iOS
+    sources: [SkeuoCheck]
+    dependencies:
+      - package: SkeuoUI
+        product: SkeuoUI
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.welape.SkeuoCheck
+        CODE_SIGNING_ALLOWED: NO
+        TARGETED_DEVICE_FAMILY: "1"
+
 schemes:
   SkeuoDemo:
     build:
@@ -40,3 +53,7 @@ schemes:
         SkeuoDemo: all
     run:
       config: Debug
+  SkeuoCheck:
+    build:
+      targets:
+        SkeuoCheck: all
