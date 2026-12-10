@@ -280,7 +280,7 @@ public struct SkeuoSwitch: View {
                 startPoint: .top,
                 endPoint: .bottom
             ))
-            .frame(width: 51, height: 31)
+            .frame(width: 79, height: 27)
             .overlay(alignment: .top) {
                 Capsule(style: .continuous)
                     .fill(LinearGradient(colors: [.black.opacity(0.22), .clear], startPoint: .top, endPoint: .bottom))
@@ -289,16 +289,77 @@ public struct SkeuoSwitch: View {
             .overlay(alignment: isOn ? .trailing : .leading) {
                 Circle()
                     .fill(SkeuoSurface.knob)
-                    .frame(width: 27, height: 27)
+                    .frame(width: 25, height: 25)
                     .shadow(color: .black.opacity(0.35), radius: 1.5, y: 1)
                     .padding(2)
             }
-            .skeuoBevel(cornerRadius: 16, light: 0.5, dark: 0.4)
+            .skeuoBevel(cornerRadius: 14, light: 0.5, dark: 0.4)
             .contentShape(Capsule())
             .onTapGesture {
                 withAnimation(.spring(response: 0.22, dampingFraction: 0.85)) { isOn.toggle() }
             }
             .accessibilityAddTraits(.isButton)
             .accessibilityValue(isOn ? "开" : "关")
+    }
+}
+
+
+// MARK: - 步进器
+
+/// iOS 5 的 UIStepper：左右两块玻璃键，中间一条发丝分隔线，整体 94×29。
+public struct SkeuoStepper: View {
+    @Binding public var value: Int
+    public var range: ClosedRange<Int>
+    public var step: Int
+
+    public init(value: Binding<Int>, in range: ClosedRange<Int> = 0...999, step: Int = 1) {
+        self._value = value
+        self.range = range
+        self.step = step
+    }
+
+    public var body: some View {
+        HStack(spacing: 0) {
+            key("minus", enabled: value > range.lowerBound) { value = max(range.lowerBound, value - step) }
+            Rectangle()
+                .fill(Color.black.opacity(0.28))
+                .frame(width: SkeuoMetrics.hairline)
+            key("plus", enabled: value < range.upperBound) { value = min(range.upperBound, value + step) }
+        }
+        .frame(width: 94, height: 29)
+        .background(
+            LinearGradient(
+                colors: [Color(white: 0.97), Color(white: 0.80)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .strokeBorder(Color.black.opacity(0.25), lineWidth: SkeuoMetrics.hairline)
+        )
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("数值")
+        .accessibilityValue("\(value)")
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: value = min(range.upperBound, value + step)
+            case .decrement: value = max(range.lowerBound, value - step)
+            @unknown default: break
+            }
+        }
+    }
+
+    private func key(_ symbol: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 12, weight: .bold))
+                .foregroundStyle(enabled ? Color(white: 0.15) : Color(white: 0.55))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
     }
 }

@@ -142,13 +142,7 @@ public struct SkeuoTabBar: View {
         }
         .frame(height: SkeuoMetrics.tabBarHeight)
         .frame(maxWidth: .infinity)
-        .background(
-            LinearGradient(
-                colors: [Color(white: 0.20), Color(white: 0.06)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-        )
+        .background(SkeuoSurface.tabBar)
         .overlay(alignment: .top) {
             Rectangle()
                 .fill(Color.white.opacity(0.22))
@@ -171,15 +165,14 @@ public struct SkeuoTabBar: View {
         .frame(height: SkeuoMetrics.tabBarHeight)
         .background {
             if selected {
-                LinearGradient(
-                    stops: [
-                        .init(color: Color(white: 0.34), location: 0),
-                        .init(color: Color(white: 0.12), location: 0.45),
-                        .init(color: SkeuoColor.accent.opacity(0.55), location: 1)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
+                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                    .fill(SkeuoSurface.tabSelected)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 5, style: .continuous)
+                            .strokeBorder(Color.white.opacity(0.28), lineWidth: SkeuoMetrics.hairline)
+                    )
+                    .padding(.horizontal, 2)
+                    .padding(.vertical, 2)
             }
         }
         .contentShape(Rectangle())
@@ -254,7 +247,7 @@ public struct SkeuoMiniPlayerBar: View {
             .buttonStyle(.plain)
         }
         .padding(.horizontal, 8)
-        .frame(height: 44)
+        .frame(height: SkeuoMetrics.miniBarHeight)
         .frame(maxWidth: .infinity)
         .background(
             LinearGradient(

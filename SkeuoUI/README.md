@@ -61,7 +61,7 @@ struct LibraryScreen: View {
 | `SkeuoTheme.swift` | `SkeuoMetrics` 尺寸、`SkeuoColor` 颜色、`SkeuoFont` 字体、`SkeuoSurface` 渐变 |
 | `SkeuoBevel.swift` | `.skeuoBevel()` 斜面、`.skeuoGloss()` 亮面、`.skeuoInset()` 内凹、`.skeuoHairline()` 1px 亮线 |
 | `SkeuoList.swift` | `SkeuoList` / `SkeuoListSection` / `SkeuoListRow` / `SkeuoIndexRail` |
-| `SkeuoControls.swift` | `SkeuoButton` / `SkeuoSearchField` / `SkeuoSearchStrip` / `SkeuoStarRating` / `SkeuoSegmentedControl` / `SkeuoSwitch` |
+| `SkeuoControls.swift` | `SkeuoButton` / `SkeuoSearchField` / `SkeuoSearchStrip` / `SkeuoStarRating` / `SkeuoSegmentedControl` / `SkeuoSwitch` / `SkeuoStepper` |
 | `SkeuoBars.swift` | `SkeuoNavigationBar` / `SkeuoBackButton` / `SkeuoTabBar` / `SkeuoMiniPlayerBar` |
 | `SkeuoProgress.swift` | `SkeuoSlider` / `SkeuoProgressBar` / `SkeuoVolumeBar` / `SkeuoTransportBand` |
 | `SkeuoAlbums.swift` | `SkeuoAlbum` / `SkeuoArtworkPlaceholder` / `SkeuoAlbumGrid` / `SkeuoCoverFlow` |

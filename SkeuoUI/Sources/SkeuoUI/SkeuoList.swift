@@ -213,11 +213,7 @@ public struct SkeuoListRow: View {
     @ViewBuilder
     private var rowBackground: some View {
         if isPressed {
-            LinearGradient(
-                colors: [SkeuoColor.rowHighlight, SkeuoColor.accentDark],
-                startPoint: .top,
-                endPoint: .bottom
-            )
+            SkeuoColor.rowHighlight
         } else if isDark {
             SkeuoSurface.darkRow
         } else {
@@ -238,13 +234,9 @@ public struct SkeuoRowButtonStyle: ButtonStyle {
         configuration.label
             .overlay {
                 if configuration.isPressed {
-                    LinearGradient(
-                        colors: [SkeuoColor.rowHighlight, SkeuoColor.accentDark],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    .opacity(0.9)
-                    .allowsHitTesting(false)
+                    SkeuoColor.rowHighlight
+                        .opacity(0.95)
+                        .allowsHitTesting(false)
                 }
             }
     }

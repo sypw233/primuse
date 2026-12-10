@@ -29,6 +29,8 @@ public enum SkeuoMetrics {
     public static let searchStripHeight: CGFloat = 44
     public static let controlBandHeight: CGFloat = 46
     public static let volumeAreaHeight: CGFloat = 44
+    /// 迷你播放条：iOS 5 原为 44，本设计放到 56，与 49 标签栏、34 安全区成比例。
+    public static let miniBarHeight: CGFloat = 56
     public static let morePanelHeight: CGFloat = 104
     public static let embedInset: CGFloat = 9
     public static let cornerRadius: CGFloat = 10
@@ -46,10 +48,21 @@ public enum SkeuoMetrics {
 /// 取色自《iPhone 使用手册（iOS 5.0）》的正在播放 / 曲目列表 / 其他音频控制三页截图，
 /// 再按全面屏的对比度做了微调（老屏幕偏灰，新屏偏亮，直接抄会显脏）。
 public enum SkeuoColor {
-    // 亮面导航栏：顶部偏亮、中段陡降、底部近黑
-    public static let navBarHighlight = Color(white: 0.52)
-    public static let navBarMid = Color(white: 0.17)
-    public static let navBarBase = Color(white: 0.07)
+    // 亮面导航栏：设计图实测剖面（@3x，x=250）
+    // 14% #D9E6F3 → 26% #B3CBE4 → 45% #333442 → 50% #121320 → 80% #0A0B10。
+    public static let navBarTop = Color(red: 0.910, green: 0.949, blue: 0.984)
+    public static let navBarUpper = Color(red: 0.851, green: 0.902, blue: 0.953)
+    public static let navBarGloss = Color(red: 0.702, green: 0.796, blue: 0.894)
+    public static let navBarMid = Color(red: 0.220, green: 0.251, blue: 0.310)
+    public static let navBarLower = Color(red: 0.051, green: 0.063, blue: 0.098)
+    public static let navBarBase = Color(red: 0.027, green: 0.031, blue: 0.055)
+
+    /// 标签栏底色与选中态（设计图 02 实测）
+    public static let tabBarTop = Color(red: 0.184, green: 0.184, blue: 0.192)
+    public static let tabBarBottom = Color(red: 0.063, green: 0.063, blue: 0.075)
+    public static let tabSelectedTop = Color(red: 0.549, green: 0.808, blue: 0.992)
+    public static let tabSelectedMid = Color(red: 0.039, green: 0.388, blue: 0.788)
+    public static let tabSelectedBottom = Color(red: 0.106, green: 0.424, blue: 0.753)
 
     /// 导航栏下方那条浅灰蓝拉丝金属底（搜索栏所在的那一条）
     public static let chromeTop = Color(red: 0.82, green: 0.85, blue: 0.89)
@@ -57,7 +70,7 @@ public enum SkeuoColor {
 
     /// 列表
     public static let listBackground = Color.white
-    public static let separator = Color(red: 0.78, green: 0.79, blue: 0.80)
+    public static let separator = Color(red: 0.871, green: 0.871, blue: 0.871)
     public static let sectionHeaderTop = Color(red: 0.80, green: 0.82, blue: 0.85)
     public static let sectionHeaderBottom = Color(red: 0.64, green: 0.66, blue: 0.70)
     public static let darkRowTop = Color(white: 0.44)
@@ -76,7 +89,7 @@ public enum SkeuoColor {
     public static let accentDark = Color(red: 0.0, green: 0.32, blue: 0.78)
 
     /// 按下高亮：整行铺蓝
-    public static let rowHighlight = Color(red: 0.0, green: 0.36, blue: 0.85)
+    public static let rowHighlight = Color(red: 0.180, green: 0.565, blue: 1.0)
 
     /// 播放页与控制面板的底色
     public static let nowPlayingBase = Color(white: 0.10)
@@ -130,9 +143,29 @@ public enum SkeuoFont {
 public enum SkeuoSurface {
     public static let navBar = LinearGradient(
         stops: [
-            .init(color: SkeuoColor.navBarHighlight, location: 0.0),
+            .init(color: SkeuoColor.navBarTop, location: 0.0),
+            .init(color: SkeuoColor.navBarUpper, location: 0.13),
+            .init(color: SkeuoColor.navBarGloss, location: 0.26),
             .init(color: SkeuoColor.navBarMid, location: 0.45),
+            .init(color: SkeuoColor.navBarLower, location: 0.52),
             .init(color: SkeuoColor.navBarBase, location: 1.0)
+        ],
+        startPoint: .top,
+        endPoint: .bottom
+    )
+
+    public static let tabBar = LinearGradient(
+        colors: [SkeuoColor.tabBarTop, SkeuoColor.tabBarBottom],
+        startPoint: .top,
+        endPoint: .bottom
+    )
+
+    /// 标签栏选中格：顶部 sky、腰线深蓝、底部回亮一点，模拟玻璃
+    public static let tabSelected = LinearGradient(
+        stops: [
+            .init(color: SkeuoColor.tabSelectedTop, location: 0.0),
+            .init(color: SkeuoColor.tabSelectedMid, location: 0.55),
+            .init(color: SkeuoColor.tabSelectedBottom, location: 1.0)
         ],
         startPoint: .top,
         endPoint: .bottom

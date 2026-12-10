@@ -10,6 +10,7 @@ public struct SkeuoGalleryView: View {
     @State private var rating = 4
     @State private var segment = 0
     @State private var isOn = true
+    @State private var stepperValue = 3
     @State private var isPlaying = true
     @State private var coverIndex = 0
 
@@ -126,11 +127,12 @@ public struct SkeuoGalleryView: View {
             SkeuoStarRating(rating: $rating)
                 .padding(.horizontal, 12)
 
-            sectionLabel("分段控件 / 开关")
+            sectionLabel("分段控件 / 开关 / 步进器")
             HStack {
                 SkeuoSegmentedControl(selection: $segment, titles: ["列表", "网格"])
                     .frame(width: 150)
                 Spacer()
+                SkeuoStepper(value: $stepperValue, in: 0...20)
                 SkeuoSwitch(isOn: $isOn)
                     .padding(.trailing, 12)
             }
