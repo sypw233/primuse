@@ -87,9 +87,10 @@ jobs:
           xcrun simctl install "$UDID" "$APP"
           mkdir -p out
           for screen in songs nowplaying albums gallery; do
+            xcrun simctl terminate "$UDID" com.welape.SkeuoDemo 2>/dev/null || true
             SIMCTL_CHILD_SKEUO_SCREEN="$screen" \
-              xcrun simctl launch --terminate-running "$UDID" com.welape.SkeuoDemo
-            sleep 4
+              xcrun simctl launch "$UDID" com.welape.SkeuoDemo
+            sleep 5
             xcrun simctl io "$UDID" screenshot "out/$screen.png"
             sips -g pixelWidth -g pixelHeight "out/$screen.png"
           done
