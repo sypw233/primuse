@@ -64,6 +64,7 @@ jobs:
         working-directory: SkeuoDemo
         run: |
           set -o pipefail
+          mkdir -p out
           xcodebuild build \
             -project SkeuoDemo.xcodeproj \
             -scheme SkeuoCheck \
