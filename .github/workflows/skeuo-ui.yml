@@ -15,10 +15,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: skeuo-ui-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   verify:
     runs-on: macos-14
