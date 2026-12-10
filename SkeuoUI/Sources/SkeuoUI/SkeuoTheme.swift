@@ -20,14 +20,14 @@ public enum SkeuoMetrics {
 
     // MARK: iOS 5 基线 + 现代修正
     public static let navBarHeight: CGFloat = 44
-    /// iOS 5 原为 49；全面屏把可点区抬到 56，安全区另加 34。
-    public static let tabBarHeight: CGFloat = 56
-    /// iOS 5 原为 44；现代字号 17pt 下 44 太挤，行高放到 52。
-    public static let rowHeight: CGFloat = 52
-    public static let darkRowHeight: CGFloat = 52
+    /// iOS 5 官方 49，不改；底部安全区 34 另加。
+    public static let tabBarHeight: CGFloat = 49
+    /// iOS 5 官方 44，不改。
+    public static let rowHeight: CGFloat = 44
+    public static let darkRowHeight: CGFloat = 44
     public static let sectionHeaderHeight: CGFloat = 22
     public static let searchStripHeight: CGFloat = 44
-    public static let controlBandHeight: CGFloat = 52
+    public static let controlBandHeight: CGFloat = 46
     public static let volumeAreaHeight: CGFloat = 44
     public static let morePanelHeight: CGFloat = 104
     public static let embedInset: CGFloat = 9
