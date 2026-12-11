@@ -1341,7 +1341,7 @@ struct SongListView: View {
     }
 
     var body: some View {
-        observedContent
+        let prePresentationContent = observedContent
             #if os(iOS)
             // 定位、目录键可能收在「⋯」系统菜单里，要问的这两句都挂在页面上。
             .filteredSongLocationAlert($filteredLocationTarget) { locateCurrentButton.locateClearingFilters($0) }
@@ -1513,6 +1513,7 @@ struct SongListView: View {
                 SongListCatalogSelectionObserver(selection: selection, catalogList: catalogList)
             }
             .onDisappear(perform: handleViewDisappear)
+        prePresentationContent
             #if os(iOS)
             .navigationDestination(item: $folderLocationDestination) { destination in
                 LibraryFolderNodeView(
