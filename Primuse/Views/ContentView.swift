@@ -4132,7 +4132,7 @@ struct SkeuoRealNowPlaying: View {
     @Environment(\.dismiss) private var dismiss
     @State private var volume: Double = 0.6
 
-    private var song: Song? { player.currentSong }
+    private var song: PrimuseKit.Song? { player.currentSong }
 
     var body: some View {
         VStack(spacing: 0) {
