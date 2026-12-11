@@ -29,13 +29,13 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate --spec project.yml
 
-      - name: Build Primuse.app (Release, unsigned)
+      - name: Build Primuse.app (Debug, unsigned)
         run: |
           set -o pipefail
           xcodebuild build \
             -project Primuse.xcodeproj \
             -scheme SkeuoPrimuse \
-            -configuration Release \
+            -configuration Debug \
             -destination "generic/platform=iOS" \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
@@ -48,7 +48,7 @@ jobs:
       - name: Package Payload
         run: |
           set -euo pipefail
-          APP="build/Build/Products/Release-iphoneos/Primuse.app"
+          APP="build/Build/Products/Debug-iphoneos/Primuse.app"
           test -d "$APP"
           rm -rf Payload Primuse-iOS5-unsigned.ipa
           mkdir -p Payload

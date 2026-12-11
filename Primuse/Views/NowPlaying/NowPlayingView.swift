@@ -5551,12 +5551,22 @@ struct NowPlayingView: View {
             NotificationCenter.default.publisher(for: .primuseLyricsDidChange),
             perform: lyricsDidChange
         )
-        .onCachedLyricsChanged(songID: player.isLiveRadio || isPlayerDormant ? nil : player.currentSong?.id) { songID, lines in
-            guard !isPlayerDormant, player.currentSong?.id == songID,
-                  LyricsDocumentFingerprint(lines: lines) != LyricsDocumentFingerprint(lines: lyrics) else { return }
-            lyricsLoadRevision &+= 1
-            setLyrics(lines)
+        .onCachedLyricsChanged(songID: cachedLyricsSongID) { songID, lines in
+            handleCachedLyricsChanged(songID: songID, lines: lines)
         }
+    }
+
+    private var cachedLyricsSongID: String? {
+        player.isLiveRadio || isPlayerDormant ? nil : player.currentSong?.id
+    }
+
+    private func handleCachedLyricsChanged(songID: String, lines: [LyricLine]) {
+        guard !isPlayerDormant, player.currentSong?.id == songID else { return }
+        let incoming = LyricsDocumentFingerprint(lines: lines)
+        let current = LyricsDocumentFingerprint(lines: lyrics)
+        guard incoming != current else { return }
+        lyricsLoadRevision &+= 1
+        setLyrics(lines)
     }
 
     private var libraryPresentations: some View {
@@ -19240,7 +19250,7 @@ struct LyricsScrollView: View, @MainActor Equatable {
     }
 
     let document: PlayerLyricsDocument
-    private var lyrics: [LyricLine] { document.lines }
+    fileprivate var lyrics: [LyricLine] { document.lines }
     var showsSimulatedWordTiming = false
     var companionTracks: LyricBundledTranslationPolicy.Tracks = []
     var trackCatalog: LyricTrackCatalog = .empty
@@ -19256,7 +19266,7 @@ struct LyricsScrollView: View, @MainActor Equatable {
     let isSceneActive: Bool
     var presentation: NowPlayingLyricsPresentation? = nil
 
-    private var isLyricsSceneActive: Bool {
+    fileprivate var isLyricsSceneActive: Bool {
         isSceneActive && (presentation?.isVisible ?? true)
     }
     /// 隐藏的常驻列表提前定位当前句；定时跟随与逐字动画仍只在可见时运行。
@@ -19292,96 +19302,96 @@ struct LyricsScrollView: View, @MainActor Equatable {
     /// 和设置里的歌词字号相乘，照样受上下限约束；设置里存的字号不变。其它地方都是 1。
     var canvasFontScale: Double = 1
 
-    @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.colorSchemeContrast) private var colorSchemeContrast
-    @Environment(\.layoutDirection) private var inheritedLayoutDirection
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorScheme) fileprivate var colorScheme
+    @Environment(\.colorSchemeContrast) fileprivate var colorSchemeContrast
+    @Environment(\.layoutDirection) fileprivate var inheritedLayoutDirection
+    @Environment(\.accessibilityReduceMotion) fileprivate var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) fileprivate var reduceTransparency
     /// 设置里选的歌词字体(#332),原文、译文、注音、和声都用它。
-    @Environment(\.lyricsTypeface) private var lyricsTypeface
+    @Environment(\.lyricsTypeface) fileprivate var lyricsTypeface
 
-    @AppStorage("lyricsFontScale") private var lyricsFontScale: Double = 1.0
+    @AppStorage("lyricsFontScale") fileprivate var lyricsFontScale: Double = 1.0
     /// 译文(和注音)行自己的字号;0 = 跟原文一起缩放(#320)。
-    @AppStorage(CloudKVSKey.lyricsTranslationFontScale) private var lyricsTranslationFontScale: Double = 0
+    @AppStorage(CloudKVSKey.lyricsTranslationFontScale) fileprivate var lyricsTranslationFontScale: Double = 0
     @AppStorage(PlayerAppearancePreferences.lyricsAlignmentKey)
-    private var lyricsAlignmentRawValue = PlayerLyricsAlignment.defaultValue.rawValue
+    fileprivate var lyricsAlignmentRawValue = PlayerLyricsAlignment.defaultValue.rawValue
     @AppStorage(PlayerAppearancePreferences.spokenWordTranscriptHighlightsWordsKey)
-    private var spokenWordTranscriptHighlightsWords = PlayerAppearancePreferences.spokenWordTranscriptHighlightsWordsByDefault
-    private var lyricsColors = PlayerLyricsColors()
+    fileprivate var spokenWordTranscriptHighlightsWords = PlayerAppearancePreferences.spokenWordTranscriptHighlightsWordsByDefault
+    fileprivate var lyricsColors = PlayerLyricsColors()
     @AppStorage(PlayerAppearancePreferences.blursInactiveLyricsKey)
-    private var blursInactiveLyrics = PlayerAppearancePreferences.blursInactiveLyricsByDefault
+    fileprivate var blursInactiveLyrics = PlayerAppearancePreferences.blursInactiveLyricsByDefault
     @AppStorage(PlayerAppearancePreferences.tapLyricsToSeekKey)
-    private var tapLyricsToSeek = PlayerAppearancePreferences.tapLyricsToSeekByDefault
+    fileprivate var tapLyricsToSeek = PlayerAppearancePreferences.tapLyricsToSeekByDefault
     @AppStorage(PlayerAppearancePreferences.showsLyricsBrowseTimelineKey)
-    private var showsLyricsBrowseTimeline = PlayerAppearancePreferences.showsLyricsBrowseTimelineByDefault
+    fileprivate var showsLyricsBrowseTimeline = PlayerAppearancePreferences.showsLyricsBrowseTimelineByDefault
     @AppStorage(PlayerAppearancePreferences.showsLyricsSourceKey)
-    private var showsLyricsSource = PlayerAppearancePreferences.showsLyricsSourceByDefault
+    fileprivate var showsLyricsSource = PlayerAppearancePreferences.showsLyricsSourceByDefault
     @AppStorage(PlayerAppearancePreferences.showsLyricsInterludeKey)
-    private var showsLyricsInterlude = PlayerAppearancePreferences.showsLyricsInterludeByDefault
+    fileprivate var showsLyricsInterlude = PlayerAppearancePreferences.showsLyricsInterludeByDefault
     @AppStorage(PlayerAppearancePreferences.showsLyricsInterludeAlwaysKey)
-    private var showsLyricsInterludeAlways = PlayerAppearancePreferences.showsLyricsInterludeAlwaysByDefault
+    fileprivate var showsLyricsInterludeAlways = PlayerAppearancePreferences.showsLyricsInterludeAlwaysByDefault
     @AppStorage(PlayerAppearancePreferences.lyricsSyllableGlowKey)
-    private var lyricsSyllableGlow = PlayerAppearancePreferences.lyricsSyllableGlowByDefault
+    fileprivate var lyricsSyllableGlow = PlayerAppearancePreferences.lyricsSyllableGlowByDefault
     @AppStorage(PlayerAppearancePreferences.lyricsMotionKey)
-    private var lyricsMotionRawValue = PlayerLyricsMotion.defaultValue.rawValue
+    fileprivate var lyricsMotionRawValue = PlayerLyricsMotion.defaultValue.rawValue
     /// 「层叠弹性」时每一格额外的纵向偏移:换句那一刻整份歌词瞬间滚到位、各格先补回这段滚动差
     /// (看上去一动不动),下一帧各格按自己的延迟以弹簧回到 0。一次换句只变两次,不随时间走。
-    @State private var cascadeOffset: CGFloat = 0
+    @State fileprivate var cascadeOffset: CGFloat = 0
     /// 每层叠一次加一,各格的弹簧动画认它;`cascadeActiveRow` 是那一次的当前句,各格按离它几行算晚多久出发。
-    @State private var cascadeGeneration = 0
-    @State private var cascadeActiveRow = -1
-    @State private var cascadeTracker = LyricCascadeTracker()
-    @State private var lyricsPinchScale: CGFloat = 1.0
-    @State private var isPinchingLyrics = false
+    @State fileprivate var cascadeGeneration = 0
+    @State fileprivate var cascadeActiveRow = -1
+    @State fileprivate var cascadeTracker = LyricCascadeTracker()
+    @State fileprivate var lyricsPinchScale: CGFloat = 1.0
+    @State fileprivate var isPinchingLyrics = false
     /// 这次亲手拖动开始时的滚动位置。往上翻过 `chromeCollapseScrollDistance` 才收起控件:
     /// 一碰就收的话, 往下拉(回看前几句、下拉收起播放页)也会先弹出整屏歌词, 控件让出的
     /// 高度还把歌词整体往下推, 跟着手指的那几帧整页重排, 看着就是一卡。
-    @State private var userScrollStartOffsetY: CGFloat?
-    @State private var currentLineIndex = -1
+    @State fileprivate var userScrollStartOffsetY: CGFloat?
+    @State fileprivate var currentLineIndex = -1
     /// 对唱两人时间重叠时同时在唱的几行(`currentLineIndex` 是其中最早开口、滚动对准的那一行);
     /// 只有一行在唱时为 nil。
-    @State private var concurrentRows: LyricActiveRows?
-    @State private var commentPresentation: LyricCommentPresentation?
+    @State fileprivate var concurrentRows: LyricActiveRows?
+    @State fileprivate var commentPresentation: LyricCommentPresentation?
     /// 正在显示的间奏提示点:第一句前的前奏,或跟在某一句后面的那一段。
-    @State private var activeInterlude: ActiveInterludeMarker? = nil
-    @State private var visualPlaybackSnapshot = LyricsVisualPlaybackSnapshot()
-    private var visualPlaybackTime: TimeInterval {
+    @State fileprivate var activeInterlude: ActiveInterludeMarker? = nil
+    @State fileprivate var visualPlaybackSnapshot = LyricsVisualPlaybackSnapshot()
+    fileprivate var visualPlaybackTime: TimeInterval {
         get { visualPlaybackSnapshot.time }
         nonmutating set { visualPlaybackSnapshot.time = newValue }
     }
-    @State private var visualPositionRestoration = LyricsVisualPositionRestoration()
-    private var isRestoringVisualPosition: Bool {
+    @State fileprivate var visualPositionRestoration = LyricsVisualPositionRestoration()
+    fileprivate var isRestoringVisualPosition: Bool {
         get { visualPositionRestoration.isRestoring }
         nonmutating set { visualPositionRestoration.isRestoring = newValue }
     }
-    @State private var isManuallyBrowsingLyrics = false
+    @State fileprivate var isManuallyBrowsingLyrics = false
     /// Row taps and the surface tap are simultaneous gestures. Remember the
     /// row event briefly so tapping lyrics seeks only, while tapping unused
     /// space can switch the normal Now Playing surface back to artwork.
-    @State private var lastLyricRowTapAt: Date = .distantPast
+    @State fileprivate var lastLyricRowTapAt: Date = .distantPast
     /// 按住不放是在准备拖歌词，松手时不能当成点空白回封面。
-    @State private var lastSurfaceLongPressAt: Date = .distantPast
-    @State private var surfacePressStartedAt: Date?
+    @State fileprivate var lastSurfaceLongPressAt: Date = .distantPast
+    @State fileprivate var surfacePressStartedAt: Date?
     /// 手动浏览时停在定位线上的那一句（网易云式的时间线标识）。
-    @State private var browsedLineIndex: Int?
+    @State fileprivate var browsedLineIndex: Int?
     /// 各行定位点在滚动内容里的纵坐标。只随排版变化，放在引用盒子里，
     /// 写入不触发重绘；滚动时按它找出定位线上的那一句。
-    @State private var rowAnchorYs = LyricRowAnchorYs()
-    @State private var scrollRestoreState = LyricScrollRestoreState()
+    @State fileprivate var rowAnchorYs = LyricRowAnchorYs()
+    @State fileprivate var scrollRestoreState = LyricScrollRestoreState()
     /// 惰性排版的文稿从这一行往下才建真的行,往上的格子只占空位;为空时全是空位。打开那一帧列表
     /// 还停在最上面,开头十来格建出来后惰性列表会一直留着,当场换成真的行就白建一遍(滚走之后
     /// 再换也一样)。滚到当前句时把下限定在它往上 `lazyRowFloorMargin` 行;往回跳过下限时跟着
     /// 往上挪,一拖动歌词就整个放开。
-    @State private var lazyRowFloor: Int?
+    @State fileprivate var lazyRowFloor: Int?
     private static let lazyRowFloorMargin = 16
 
     // 用户手动拖动歌词时, 暂时冻结自动滚动 ── 否则刚拖到想看的位置, 下一帧
     // auto follow 又把视图拽回当前行, 等于不能浏览。lastUserScrollTime 静止
     // 超过 manualScrollGracePeriod 后恢复 auto follow。
-    @State private var lastUserScrollTime: Date = .distantPast
+    @State fileprivate var lastUserScrollTime: Date = .distantPast
     /// 歌词在手动浏览保护期结束时必须主动归位。旧实现只在歌词索引
     /// 下一次变化时尝试 scrollTo，遇到长句/间奏就会长期停在错误位置。
-    @State private var lineAutoFollowResumeTask: Task<Void, Never>? = nil
+    @State fileprivate var lineAutoFollowResumeTask: Task<Void, Never>? = nil
     private static let manualScrollGracePeriod: TimeInterval = 3.0
     private static let chromeCollapseScrollDistance: CGFloat = 24
 
@@ -19394,7 +19404,7 @@ struct LyricsScrollView: View, @MainActor Equatable {
         let typeface: LyricsTypeface
     }
 
-    private var lyricsTypography: LyricsTypography {
+    fileprivate var lyricsTypography: LyricsTypography {
         LyricsTypography(fontScale: lyricsFontScale * canvasFontScale, typeface: lyricsTypeface)
     }
     /// Keep every row on one stable layout size. Current-line emphasis is a
@@ -19402,7 +19412,7 @@ struct LyricsScrollView: View, @MainActor Equatable {
     private static let lyricsLayoutBaseSize: CGFloat = 26
     private static let lyricsHorizontalPadding: CGFloat = 24
 
-    private var visualActivityPolicy: NowPlayingVisualActivityPolicy {
+    fileprivate var visualActivityPolicy: NowPlayingVisualActivityPolicy {
         NowPlayingVisualActivityPolicy(
             isSceneActive: isLyricsSceneActive,
             isPlaying: player.isPlaying,
@@ -19411,37 +19421,37 @@ struct LyricsScrollView: View, @MainActor Equatable {
         )
     }
 
-    private var effectiveLyricsScale: Double {
+    fileprivate var effectiveLyricsScale: Double {
         let combined = lyricsFontScale * canvasFontScale * Double(lyricsPinchScale)
         return min(max(combined, Self.lyricsMinScale), Self.lyricsMaxScale)
     }
 
     /// 译文与注音行的缩放:单独设过就用自己的,捏合照样一起放大缩小;没设过跟原文。
-    private var effectiveCompanionScale: Double {
+    fileprivate var effectiveCompanionScale: Double {
         guard lyricsTranslationFontScale > 0 else { return effectiveLyricsScale }
         let combined = lyricsTranslationFontScale * canvasFontScale * Double(lyricsPinchScale)
         return min(max(combined, Self.lyricsMinScale), Self.lyricsMaxScale)
     }
 
-    private var appearance: NowPlayingAppearance {
+    fileprivate var appearance: NowPlayingAppearance {
         NowPlayingAppearance(colorScheme: colorScheme, contrast: colorSchemeContrast)
     }
 
-    private var hasWordLevelLyrics: Bool { document.summary.isWordLevel }
+    fileprivate var hasWordLevelLyrics: Bool { document.summary.isWordLevel }
 
     /// 带逐字时间的行要不要一个字一个字地亮。文字稿在设置里关掉了逐字高亮时整句亮:
     /// 外层换成按句的列表还不够,行里也得画成整句,不然正在念的那一句照样逐字扫过去。
-    private var highlightsWords: Bool {
+    fileprivate var highlightsWords: Bool {
         !isSpokenWordTranscript || spokenWordTranscriptHighlightsWords
     }
 
-    private var hasSynchronizedLyrics: Bool { document.summary.isSynchronized }
+    fileprivate var hasSynchronizedLyrics: Bool { document.summary.isSynchronized }
 
-    private var lyricsAlignment: PlayerLyricsAlignment {
+    fileprivate var lyricsAlignment: PlayerLyricsAlignment {
         PlayerLyricsAlignment(rawValue: lyricsAlignmentRawValue) ?? .defaultValue
     }
 
-    private var lyricLayoutDirection: LayoutDirection {
+    fileprivate var lyricLayoutDirection: LayoutDirection {
         switch lyricsWritingDirection {
         case .natural:
             return inheritedLayoutDirection
@@ -19452,12 +19462,12 @@ struct LyricsScrollView: View, @MainActor Equatable {
         }
     }
 
-    private var lyricsScaleAnchor: UnitPoint {
+    fileprivate var lyricsScaleAnchor: UnitPoint {
         lyricsAlignment.scaleAnchor(in: lyricLayoutDirection)
     }
 
     /// 整首有两个声部（TTML 的 ttm:agent、LYS/QRC 的对唱标记）时按声部分左右。
-    private var isDuetLyrics: Bool { document.isDuet }
+    fileprivate var isDuetLyrics: Bool { document.isDuet }
 
     /// 对唱时每一行按声部摆到一侧；不是对唱就是用户选的对齐方式。
     private func duetAlignment(for line: LyricLine, isDuet: Bool) -> PlayerLyricsAlignment {
@@ -19620,7 +19630,7 @@ struct LyricsScrollView: View, @MainActor Equatable {
         }
     }
 
-    private var translationStatusBadge: some View {
+    fileprivate var translationStatusBadge: some View {
         // 点这颗状态标签不能被外层当成「点空白回封面」。
         LyricsTranslationStatusChip(activity: translationActivity) {
             lastLyricRowTapAt = Date()
@@ -19633,7 +19643,7 @@ struct LyricsScrollView: View, @MainActor Equatable {
     }
 
     @ViewBuilder
-    private var emptyLyricsView: some View {
+    fileprivate var emptyLyricsView: some View {
         if hidesMissingLyricsNotice, !isResolvingLyrics {
             // 点空白照旧由外层的点按叫出 / 收起全屏控件。
             Color.clear
@@ -19643,7 +19653,7 @@ struct LyricsScrollView: View, @MainActor Equatable {
         }
     }
 
-    private var emptyLyricsNotice: some View {
+    fileprivate var emptyLyricsNotice: some View {
         VStack(spacing: 12) {
             Spacer().frame(height: 60)
             Text(isResolvingLyrics ? LocalizedStringKey("lyrics_loading") : LocalizedStringKey("no_lyrics"))
@@ -19666,7 +19676,7 @@ struct LyricsScrollView: View, @MainActor Equatable {
 
     /// 「暂无歌词」那一页点空白回封面(#348);按这两颗按钮不算点空白。
     @ViewBuilder
-    private var emptyLyricsActions: some View {
+    fileprivate var emptyLyricsActions: some View {
         Button {
             lastLyricRowTapAt = Date()
             onAutomaticScrape()
@@ -19707,7 +19717,7 @@ struct LyricsScrollView: View, @MainActor Equatable {
         }
     }
 
-    private var lineLevelLyricsView: some View {
+    fileprivate var lineLevelLyricsView: some View {
         GeometryReader { geo in
             let layoutWidth = lyricLayoutWidth(in: geo.size.width)
             let textWidth = lyricTextWidth(in: geo.size.width)
@@ -19849,7 +19859,7 @@ struct LyricsScrollView: View, @MainActor Equatable {
         .mask(LyricsViewportFadeMask())
     }
 
-    private var smoothWordLyricsView: some View {
+    fileprivate var smoothWordLyricsView: some View {
         GeometryReader { geo in
             let layoutWidth = lyricLayoutWidth(in: geo.size.width)
             let textWidth = lyricTextWidth(in: geo.size.width)
@@ -20029,7 +20039,7 @@ struct LyricsScrollView: View, @MainActor Equatable {
     }
 
     /// 空位的高度,约一行字加上下留白。只影响打开那一两帧里的估算,目标行照样对准。
-    private var lazyRowPlaceholderHeight: CGFloat {
+    fileprivate var lazyRowPlaceholderHeight: CGFloat {
         Self.lyricsLayoutBaseSize * CGFloat(effectiveLyricsScale) * 1.3 + 10
     }
 
@@ -20044,7 +20054,7 @@ struct LyricsScrollView: View, @MainActor Equatable {
             let translationScale: Double
         }
 
-        private var alignedKey: Key?
+        fileprivate var alignedKey: Key?
 
         func isAligned(
             songID: String?,
@@ -20188,7 +20198,7 @@ struct LyricsScrollView: View, @MainActor Equatable {
         case afterLine(Int)
     }
 
-    private var playbackScrollTarget: LyricsScrollTarget? {
+    fileprivate var playbackScrollTarget: LyricsScrollTarget? {
         switch activeInterlude {
         case .intro:
             return .intro
@@ -20210,7 +20220,7 @@ struct LyricsScrollView: View, @MainActor Equatable {
         let reduceMotion: Bool
     }
 
-    private var playbackFollowTaskIdentity: PlaybackFollowTaskIdentity {
+    fileprivate var playbackFollowTaskIdentity: PlaybackFollowTaskIdentity {
         PlaybackFollowTaskIdentity(
             showsSimulatedWordTiming: showsSimulatedWordTiming,
             songID: songID,
@@ -20388,24 +20398,24 @@ struct LyricsScrollView: View, @MainActor Equatable {
         }
     }
 
-    private var lyricsMotion: PlayerLyricsMotion {
+    fileprivate var lyricsMotion: PlayerLyricsMotion {
         PlayerLyricsMotion(rawValue: lyricsMotionRawValue) ?? .defaultValue
     }
 
     /// 选了「层叠弹性」且是一首歌那样的短列表(上千行的文字稿走惰性排版,照旧整体滚动)。
-    private var usesCascadeStyle: Bool {
+    fileprivate var usesCascadeStyle: Bool {
         lyricsMotion == .cascade && !usesLazyRows
     }
 
-    private var usesPulseStyle: Bool {
+    fileprivate var usesPulseStyle: Bool {
         lyricsMotion == .pulse && hasSynchronizedLyrics && !isSpokenWordTranscript
     }
 
-    private var maximumLyricsVisualScale: CGFloat {
+    fileprivate var maximumLyricsVisualScale: CGFloat {
         Self.lyricsActiveVisualScale * CGFloat(usesPulseStyle ? LyricPulseMotionPolicy.maximumScale : 1)
     }
 
-    private var animatesLyricPulse: Bool {
+    fileprivate var animatesLyricPulse: Bool {
         guard usesPulseStyle,
               visualActivityPolicy.shouldRunWordTimeline,
               !isManuallyBrowsingLyrics,
@@ -20536,7 +20546,7 @@ struct LyricsScrollView: View, @MainActor Equatable {
 
     /// 普通歌词也只排屏幕附近的行，转屏时不必重新测量整首歌的换行。
     /// 层叠动效依赖相邻行的真实位置，短列表仍保留完整布局。
-    private var usesLazyRows: Bool {
+    fileprivate var usesLazyRows: Bool {
         lyrics.count >= (lyricsMotion == .cascade ? 240 : 40)
     }
 
@@ -21092,7 +21102,7 @@ struct LyricsScrollView: View, @MainActor Equatable {
     }
 
     /// 各行明暗、大小跟着变的那个值:当前句,以及同时在唱的几行。
-    private var rowActivityKey: LyricActiveRows {
+    fileprivate var rowActivityKey: LyricActiveRows {
         concurrentRows ?? .single(currentLineIndex)
     }
 

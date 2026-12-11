@@ -134,7 +134,7 @@ private final class AdaptiveRouteRefreshCoordinator {
         let palveniSessionWasSettling = PalveniConnectService.shared.isSettlingSession
         let palveniSourceIDs = Set(targets.filter { $0.usablePalveniConnectBinding != nil }.map(\.id))
 
-        await SourceAuthAlert.$suppressesAlerts.withValue(true) {
+        await SourceAuthAlertSuppression.$suppressesAlerts.withValue(true) {
             await withTaskGroup(of: Void.self) { group in
                 for pair in pairs {
                     group.addTask {

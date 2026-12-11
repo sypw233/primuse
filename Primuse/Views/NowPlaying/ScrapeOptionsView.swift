@@ -110,6 +110,18 @@ struct ScrapeOptionsView: View {
     var onCloseRequest: (() -> Void)? = nil
     var windowActions: ScrapeReviewWindowActions? = nil
 
+    init(
+        song: Song,
+        onComplete: ((Song) -> Void)? = nil,
+        onCloseRequest: (() -> Void)? = nil,
+        windowActions: ScrapeReviewWindowActions? = nil
+    ) {
+        self.song = song
+        self.onComplete = onComplete
+        self.onCloseRequest = onCloseRequest
+        self.windowActions = windowActions
+    }
+
     @Environment(MusicLibrary.self) private var library
     @Environment(MusicScraperService.self) private var scraperService
     @Environment(SourceManager.self) private var sourceManager

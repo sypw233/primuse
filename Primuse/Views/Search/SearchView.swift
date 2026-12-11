@@ -1463,50 +1463,66 @@ struct SearchView: View {
     @ViewBuilder
     private var iosBody: some View {
         if usesMinimalNavigation {
-            iosSearchContent
-                .floatingInputPanelClearance()
+            iosMinimalBody
         } else {
-            Group {
-                if isSearchEditing {
-                    iosSearchContent
-                        .searchable(
-                            text: Binding(
-                                get: { searchText },
-                                set: { if isSearchEditing { searchText = $0 } }
-                            ),
-                            isPresented: $isSearchFieldPresented,
-                            prompt: Text(searchPrompt)
-                        )
-                        .onSubmit(of: .search) {
-                            addRecentSearch(searchText)
-                            isSearchFieldPresented = false
-                            isSearchEditing = false
-                        }
-                } else {
-                    iosSearchContent
-                        #if os(iOS)
-                        .toolbar {
-                            ToolbarItem(placement: .topBarLeading) {
-                                Button(action: resumeEditingSearch) {
-                                    Label(searchText, systemImage: "magnifyingglass")
-                                        .font(.headline)
-                                        .lineLimit(1)
-                                        .frame(minHeight: 44)
-                                        .contentShape(Rectangle())
-                                }
-                                .accessibilityIdentifier("search.reopen")
-                            }
-                        }
-                        #endif
+            iosStandardBody
+        }
+    }
+
+    private var iosMinimalBody: some View {
+        iosSearchContent
+            .floatingInputPanelClearance()
+    }
+
+    private var iosStandardBody: some View {
+        Group {
+            if isSearchEditing {
+                iosEditingSearch
+            } else {
+                iosBrowsingSearch
+            }
+        }
+        .floatingInputPanelClearance()
+        .onChange(of: activatesSearchField, initial: true) { _, requested in
+            guard requested else { return }
+            activatesSearchField = false
+            resumeEditingSearch()
+        }
+    }
+
+    private var iosEditingSearch: some View {
+        iosSearchContent
+            .searchable(
+                text: Binding(
+                    get: { searchText },
+                    set: { if isSearchEditing { searchText = $0 } }
+                ),
+                isPresented: $isSearchFieldPresented,
+                prompt: Text(searchPrompt)
+            )
+            .onSubmit(of: .search) {
+                addRecentSearch(searchText)
+                isSearchFieldPresented = false
+                isSearchEditing = false
+            }
+    }
+
+    private var iosBrowsingSearch: some View {
+        iosSearchContent
+            #if os(iOS)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button(action: resumeEditingSearch) {
+                        Label(searchText, systemImage: "magnifyingglass")
+                            .font(.headline)
+                            .lineLimit(1)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityIdentifier("search.reopen")
                 }
             }
-                .floatingInputPanelClearance()
-                .onChange(of: activatesSearchField, initial: true) { _, requested in
-                    guard requested else { return }
-                    activatesSearchField = false
-                    resumeEditingSearch()
-                }
-        }
+            #endif
     }
 
     private func resumeEditingSearch() {

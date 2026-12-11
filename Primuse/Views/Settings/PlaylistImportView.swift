@@ -221,14 +221,24 @@ struct PlaylistImportView: View {
     @ToolbarContentBuilder
     private var iosToolbar: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
-            if isReviewingBatchItem {
-                Button { finishReviewingBatchItem() } label: {
-                    Label("back", systemImage: "chevron.backward")
-                }
-            } else {
-                Button("cancel") { dismiss() }
-            }
+            cancelToolbarButton
         }
+        trailingToolbarItem
+    }
+
+    @ViewBuilder
+    private var cancelToolbarButton: some View {
+        if isReviewingBatchItem {
+            Button { finishReviewingBatchItem() } label: {
+                Label("back", systemImage: "chevron.backward")
+            }
+        } else {
+            Button("cancel") { dismiss() }
+        }
+    }
+
+    @ToolbarContentBuilder
+    private var trailingToolbarItem: some ToolbarContent {
         if preview == nil, !batchItems.isEmpty {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { confirmBatch() } label: { Text(verbatim: batchConfirmTitle) }
@@ -236,9 +246,6 @@ struct PlaylistImportView: View {
                     .disabled(!canConfirmBatch)
             }
         } else if preview == nil, sourceMode == .file {
-            // 没选文件时, 顶部一个明显的「选择文件」入口 —— Form 内的
-            // .borderedProminent 按钮在 iOS 26 偶尔渲染成跟背景同色看
-            // 不见, 工具栏入口更稳。
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     showFileImporter = true

@@ -1329,6 +1329,17 @@ struct SongListView: View {
 
     #endif
 
+    private var homeFoldersSheet: some View {
+        NavigationStack {
+            HomeFolderManagementView()
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("done") { showsHomeFolders = false }
+                    }
+                }
+        }
+    }
+
     var body: some View {
         observedContent
             #if os(iOS)
@@ -1514,14 +1525,7 @@ struct SongListView: View {
             }
             #endif
             .sheet(isPresented: $showsHomeFolders) {
-                NavigationStack {
-                    HomeFolderManagementView()
-                        .toolbar {
-                            ToolbarItem(placement: .confirmationAction) {
-                                Button("done") { showsHomeFolders = false }
-                            }
-                        }
-                }
+                homeFoldersSheet
             }
             #if os(macOS)
             .sheet(isPresented: $showAddVisibleToPlaylist) {

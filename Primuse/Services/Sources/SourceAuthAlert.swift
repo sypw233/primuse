@@ -2,15 +2,20 @@ import Foundation
 
 /// 节流后台 connect() 的失败上报 — 多个并发预取/解码同时挂时, 不要让用户
 /// 收到 N 个相同弹窗。每个 sourceID 默认 60s 内只发一次。
+/// 放到 MainActor 之外：Swift 6.2 的 @TaskLocal 宏在 @MainActor 类型里会生成
+/// 主线程隔离的 `$suppressesAlerts`，await withValue 时就会报跨隔离。
+enum SourceAuthAlertSuppression {
+    @TaskLocal nonisolated static var suppressesAlerts = false
+}
+
 @MainActor
 enum SourceAuthAlert {
-    @TaskLocal nonisolated static var suppressesAlerts = false
 
     private static var lastReport: [String: Date] = [:]
     private static let throttle: TimeInterval = 60
 
     static func report(sourceID: String, message: String) {
-        guard !suppressesAlerts else { return }
+        guard !SourceAuthAlertSuppression.suppressesAlerts else { return }
         let now = Date()
         if let last = lastReport[sourceID], now.timeIntervalSince(last) < throttle {
             return
