@@ -847,8 +847,9 @@ public final class MusicHapticsAnalyzer: @unchecked Sendable {
             }
         }
 
-        let totalRecency = (0..<intervals.count).reduce(0.0) { acc, idx in
-            acc + 0.5 + 0.5 * (Double(idx + 1) / Double(intervals.count))
+        var totalRecency = 0.0
+        for idx in 0..<intervals.count {
+            totalRecency += 0.5 + 0.5 * (Double(idx + 1) / Double(intervals.count))
         }
         let clusterRatio = totalRecency > 0 ? Float(bestWeight / totalRecency) : 0
         let sampleConfidence = Float(min(intervals.count, 8)) / 8.0
