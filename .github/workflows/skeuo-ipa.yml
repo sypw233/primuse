@@ -32,8 +32,20 @@ jobs:
       - name: Toolchain
         run: |
           xcodebuild -version
-          command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
-          xcodegen --version
+          XCODEGEN_VERSION=2.46.0
+          XCODEGEN_ARCHIVE="$RUNNER_TEMP/xcodegen-${XCODEGEN_VERSION}.zip"
+          XCODEGEN_EXTRACT="$RUNNER_TEMP/xcodegen-release"
+          XCODEGEN_PREFIX="$RUNNER_TEMP/xcodegen-${XCODEGEN_VERSION}"
+          curl --fail --location --silent --show-error \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip" \
+            --output "$XCODEGEN_ARCHIVE"
+          echo "4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806  $XCODEGEN_ARCHIVE" | shasum -a 256 --check
+          mkdir -p "$XCODEGEN_EXTRACT" "$XCODEGEN_PREFIX"
+          unzip -q "$XCODEGEN_ARCHIVE" -d "$XCODEGEN_EXTRACT"
+          bash "$XCODEGEN_EXTRACT/XcodeGen/install.sh" "$XCODEGEN_PREFIX"
+          "$XCODEGEN_PREFIX/bin/xcodegen" --version
+          "$XCODEGEN_PREFIX/bin/xcodegen" --version | grep -Fx "Version: $XCODEGEN_VERSION"
+          echo "$XCODEGEN_PREFIX/bin" >> "$GITHUB_PATH"
 
       - name: Generate Xcode project
         run: xcodegen generate --spec project.yml

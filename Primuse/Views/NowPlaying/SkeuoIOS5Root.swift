@@ -25,10 +25,10 @@ struct SkeuoIOS5Root: View {
                 SkeuoTabBar(
                     selection: $selectedTab,
                     items: [
-                        .init(title: "首页", systemImage: "house.fill"),
-                        .init(title: "资料库", systemImage: "music.note.list"),
-                        .init(title: "搜索", systemImage: "magnifyingglass"),
-                        .init(title: "设置", systemImage: "gearshape.fill")
+                        .init(title: String(localized: "home_title"), systemImage: "house.fill"),
+                        .init(title: String(localized: "library_title"), systemImage: "music.note.list"),
+                        .init(title: String(localized: "search_title"), systemImage: "magnifyingglass"),
+                        .init(title: String(localized: "settings_title"), systemImage: "gearshape.fill")
                     ],
                     onReselect: { tab in
                         if tab == selectedTab { selectedTab = tab }
@@ -84,7 +84,7 @@ struct SkeuoIOS5Root: View {
         .transition(.scale(scale: 0.9).combined(with: .opacity))
         .padding(.trailing, 14)
         .padding(.bottom, 96)
-        .accessibilityLabel("打开 iOS 5 播放页")
+        .accessibilityLabel(String(localized: "now_playing"))
     }
 }
 
@@ -104,11 +104,11 @@ struct SkeuoRealNowPlaying: View {
     var body: some View {
         VStack(spacing: 0) {
             SkeuoNavigationBar(
-                title: song?.title ?? "未在播放",
+                title: song?.title ?? String(localized: "now_playing"),
                 artist: song?.artistName ?? "",
                 album: song?.albumTitle ?? ""
             ) {
-                SkeuoBackButton("返回") { dismiss() }
+                SkeuoBackButton(String(localized: "back")) { dismiss() }
             } trailing: {
                 SkeuoButton(
                     systemImage: "list.bullet",
@@ -214,14 +214,14 @@ struct SkeuoRealNowPlaying: View {
         HStack(spacing: 0) {
             actionButton(
                 player.repeatMode == .one ? "repeat.1" : "repeat",
-                "重复",
+                String(localized: "repeat"),
                 active: player.repeatMode != .off,
                 isEnabled: supportsPlaybackModes,
                 action: cycleRepeatMode
             )
             actionButton(
                 likeState.symbol(style: LikeSymbolStyle.current),
-                "喜欢",
+                String(localized: "player_controls_action_like_dislike"),
                 active: likeState == .liked,
                 isEnabled: song != nil,
                 activeTint: .red,
@@ -229,13 +229,13 @@ struct SkeuoRealNowPlaying: View {
             )
             actionButton(
                 "list.bullet",
-                "队列",
+                String(localized: "queue"),
                 active: showsQueue,
                 isEnabled: player.queueCount > 0
             ) { showsQueue = true }
             actionButton(
                 "shuffle",
-                "随机",
+                String(localized: "shuffle"),
                 active: player.shuffleEnabled,
                 isEnabled: supportsPlaybackModes && player.queueCount > 1
             ) { player.shuffleEnabled.toggle() }
