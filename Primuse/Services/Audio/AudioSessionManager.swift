@@ -186,15 +186,15 @@ final class AudioSessionManager: NSObject {
             plog("🔊 Audio session prepared mixWithOthers=true (no system Now Playing controls)")
         }
 
-        let interruptionNotifications: [Notification.Name]
+        var interruptionNotifications: [Notification.Name] = [AVAudioSession.interruptionNotification]
+#if compiler(>=6.3)
         if #available(iOS 27.0, *) {
             interruptionNotifications = [
                 AVAudioSession.didBecomeInactiveNotification,
                 AVAudioSession.resumptionRecommendationNotification
             ]
-        } else {
-            interruptionNotifications = [AVAudioSession.interruptionNotification]
         }
+#endif
         for name in interruptionNotifications {
             NotificationCenter.default.addObserver(
                 self, selector: #selector(handleInterruption(_:)), name: name, object: session
@@ -434,33 +434,36 @@ final class AudioSessionManager: NSObject {
 
         init?(_ notification: Notification) {
             guard let userInfo = notification.userInfo else { return nil }
+#if compiler(>=6.3)
             if #available(iOS 27.0, *) {
                 switch notification.name {
                 case AVAudioSession.didBecomeInactiveNotification:
                     guard let context = userInfo[AVAudioSession.deactivationContextKey] as? AVAudioSession.DeactivationContext,
                           context.source == .system else { return nil }
                     self = .began(reason: context.interruptionContext?.reason.rawValue)
+                    return
                 case AVAudioSession.resumptionRecommendationNotification:
                     guard let context = userInfo[AVAudioSession.resumptionContextKey]
                         as? AVAudioSession.ResumptionContext else { return nil }
                     self = .ended(shouldResume: context.recommendation == .shouldResume)
+                    return
                 default:
-                    return nil
+                    break
                 }
-            } else {
-                guard let rawType = userInfo[AVAudioSessionInterruptionTypeKey] as? UInt,
-                      let type = AVAudioSession.InterruptionType(rawValue: rawType) else { return nil }
-                switch type {
-                case .began:
-                    self = .began(reason: userInfo[AVAudioSessionInterruptionReasonKey] as? UInt)
-                case .ended:
-                    let options = AVAudioSession.InterruptionOptions(
-                        rawValue: userInfo[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0
-                    )
-                    self = .ended(shouldResume: options.contains(.shouldResume))
-                @unknown default:
-                    return nil
-                }
+            }
+#endif
+            guard let rawType = userInfo[AVAudioSessionInterruptionTypeKey] as? UInt,
+                  let type = AVAudioSession.InterruptionType(rawValue: rawType) else { return nil }
+            switch type {
+            case .began:
+                self = .began(reason: userInfo[AVAudioSessionInterruptionReasonKey] as? UInt)
+            case .ended:
+                let options = AVAudioSession.InterruptionOptions(
+                    rawValue: userInfo[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0
+                )
+                self = .ended(shouldResume: options.contains(.shouldResume))
+            @unknown default:
+                return nil
             }
         }
     }
