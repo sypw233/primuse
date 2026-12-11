@@ -3165,19 +3165,18 @@ struct SpokenWordShelfEvidenceHost: View {
                 defaults.set(configuration.encoded(), forKey: HomeSectionLayoutConfiguration.storageKey)
             }
             snapshot = await Task.detached {
-                let items = (0..<count).flatMap { book in
-                    (0..<2).map { chapter in
-                        SpokenWordBookItem(id: "shelf-\(book)-\(chapter)", title: "第\(chapter + 1)章",
-                                          albumTitle: String(format: "书籍 %04d · 故事", book)
-                                              + (finishedCount > 0 && book % 3 == 2 ? " · 山间来信与漫长旅途的故事" : ""),
-                                          trackNumber: chapter,
-                                          duration: 300,
-                                          position: book < listeningCount && chapter == 0 ? 60 : nil,
-                                          positionUpdatedAt: book < listeningCount && chapter == 0
-                                              ? Date(timeIntervalSince1970: Double(count - book)) : nil,
-                                          finishedAt: book >= count - finishedCount ? Date(timeIntervalSince1970: 1) : nil)
-                    }
+                func makeItem(book: Int, chapter: Int) -> SpokenWordBookItem {
+                    let isListening = book < listeningCount && chapter == 0
+                    let albumTitle = String(format: "书籍 %04d · 故事", book)
+                        + (finishedCount > 0 && book % 3 == 2 ? " · 山间来信与漫长旅途的故事" : "")
+                    return SpokenWordBookItem(id: "shelf-\(book)-\(chapter)",
+                        title: "第\(chapter + 1)章", albumTitle: albumTitle,
+                        trackNumber: chapter, duration: 300, position: isListening ? 60 : nil,
+                        positionUpdatedAt: isListening ? Date(timeIntervalSince1970: Double(count - book)) : nil,
+                        finishedAt: book >= count - finishedCount ? Date(timeIntervalSince1970: 1) : nil
+                    )
                 }
+                let items: [SpokenWordBookItem] = (0..<count).flatMap { book in (0..<2).map { makeItem(book: book, chapter: $0) } }
                 return SpokenWordLibrarySnapshot(books: SpokenWordBookGrouping.books(from: items))
             }.value
         }
