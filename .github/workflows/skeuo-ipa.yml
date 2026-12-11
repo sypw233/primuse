@@ -17,6 +17,7 @@ on:
       - "Primuse/Views/Settings/PlaylistImportView.swift"
       - "Primuse/Views/Settings/PlaylistImportTrailingToolbar.swift"
       - "Primuse/Views/Library/SongListView.swift"
+      - "Primuse/Services/Audio/AudioSessionManager.swift"
       - "Primuse/App/PrimuseApp.swift"
       - "SkeuoUI/**"
       - "project.yml"
