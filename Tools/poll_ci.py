@@ -71,6 +71,8 @@ def main() -> int:
     parser.add_argument("--interval", type=int, default=60)
     parser.add_argument("--timeout", type=int, default=10800)
     parser.add_argument("--out", default="/tmp/primuse-ci-poll.json")
+    parser.add_argument("--require", default="Skeuo UI Verify,Skeuo Primuse Build",
+                        help="逗号分隔的工作流名称，全部完成后退出")
     args = parser.parse_args()
     args.sha = subprocess.check_output(["git", "rev-parse", args.sha], text=True).strip()
 
@@ -100,7 +102,7 @@ def main() -> int:
             last_signature = signature
         Path(args.out).write_text(json.dumps(summary, ensure_ascii=False, indent=2))
 
-        expected = {"Skeuo UI Verify", "Skeuo Primuse Build"}
+        expected = {name.strip() for name in args.require.split(",") if name.strip()}
         if expected.issubset(runs) and all(
             runs[name]["status"] == "completed" for name in expected
         ):
