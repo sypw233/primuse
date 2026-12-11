@@ -57,3 +57,21 @@ extension EnvironmentValues {
         set { self[PMIsPhoneIdiomKey.self] = newValue }
     }
 }
+
+@MainActor @Observable
+final class MusicLibraryStub {
+    var revision = 0
+}
+
+@MainActor @Observable
+final class SourceManagerStub {
+    var revision = 0
+}
+
+@MainActor
+final class AppServices {
+    static let shared = AppServices()
+    let playerService = AudioPlayerService()
+    let musicLibrary = MusicLibraryStub()
+    let sourceManager = SourceManagerStub()
+}
