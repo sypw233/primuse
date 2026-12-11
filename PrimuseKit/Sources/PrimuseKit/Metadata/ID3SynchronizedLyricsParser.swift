@@ -168,9 +168,12 @@ public enum ID3SynchronizedLyricsParser {
             }
             let pairs = Array(bytes)
             units = stride(from: 0, to: pairs.count - 1, by: 2).map { index in
-                bigEndian
-                    ? UInt16(pairs[index]) << 8 | UInt16(pairs[index + 1])
-                    : UInt16(pairs[index + 1]) << 8 | UInt16(pairs[index])
+                let first = UInt16(pairs[index])
+                let second = UInt16(pairs[index + 1])
+                if bigEndian {
+                    return first << 8 | second
+                }
+                return second << 8 | first
             }
         default:
             units = bytes.map(UInt16.init)
