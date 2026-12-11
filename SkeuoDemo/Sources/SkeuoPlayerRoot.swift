@@ -81,6 +81,9 @@ struct SkeuoPlayerRoot: View {
                     .transition(.move(edge: .bottom))
                     .zIndex(3)
             }
+
+            SkeuoStatusBarChrome()
+                .zIndex(4)
         }
         .preferredColorScheme(.dark)
         .onReceive(ticker) { _ in player.tick() }

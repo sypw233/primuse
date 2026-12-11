@@ -292,3 +292,33 @@ public struct SkeuoMiniPlayerBar: View {
         .skeuoBevel(cornerRadius: 2, light: 0.35, dark: 0.5)
     }
 }
+
+// MARK: - 状态栏沉浸
+
+/// 盖住系统状态栏区域的深色金属条，和导航栏顶端相接。
+/// 放在根 ZStack 的最上层，状态栏图标由 Info.plist 的 LightContent 统一成白色。
+public struct SkeuoStatusBarChrome: View {
+    public init() {}
+
+    public var body: some View {
+        GeometryReader { proxy in
+            let height = proxy.safeAreaInsets.top > 0
+                ? proxy.safeAreaInsets.top
+                : SkeuoMetrics.safeAreaTop
+            LinearGradient(
+                colors: [Color(white: 0.02), Color(white: 0.10)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .frame(height: height)
+            .overlay(alignment: .bottom) {
+                Rectangle()
+                    .fill(Color.white.opacity(0.22))
+                    .frame(height: SkeuoMetrics.hairline)
+            }
+            .frame(maxWidth: .infinity, alignment: .top)
+        }
+        .ignoresSafeArea(edges: .top)
+        .allowsHitTesting(false)
+    }
+}

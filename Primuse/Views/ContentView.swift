@@ -4320,30 +4320,6 @@ private struct SkeuoFloatingPressStyle: ButtonStyle {
     }
 }
 
-/// 状态栏沉浸层：用与金属导航栏衔接的深色渐变盖住系统状态栏区域，
-/// 让状态栏不再露出页面白底。图标颜色由 Info.plist 的 LightContent 统一。
-struct SkeuoStatusBarChrome: View {
-    var body: some View {
-        GeometryReader { proxy in
-            let height = proxy.safeAreaInsets.top > 0 ? proxy.safeAreaInsets.top : SkeuoMetrics.safeAreaTop
-            LinearGradient(
-                colors: [Color(white: 0.02), Color(white: 0.10)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .frame(height: height)
-            .overlay(alignment: .bottom) {
-                Rectangle()
-                    .fill(Color.white.opacity(0.22))
-                    .frame(height: 0.5)
-            }
-            .frame(maxWidth: .infinity, alignment: .top)
-        }
-        .ignoresSafeArea(edges: .top)
-        .allowsHitTesting(false)
-    }
-}
-
 enum SkeuoIOS5Appearance {
     @MainActor
     static func apply() {

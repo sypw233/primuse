@@ -72,6 +72,7 @@ def main() -> int:
     parser.add_argument("--timeout", type=int, default=10800)
     parser.add_argument("--out", default="/tmp/primuse-ci-poll.json")
     args = parser.parse_args()
+    args.sha = subprocess.check_output(["git", "rev-parse", args.sha], text=True).strip()
 
     deadline = time.monotonic() + args.timeout
     last_signature = None
