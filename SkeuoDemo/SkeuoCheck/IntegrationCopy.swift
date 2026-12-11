@@ -44,6 +44,7 @@ struct SkeuoIOS5Root: View {
                     .environment(AppServices.shared.sourceManager)
             }
             .overlay(alignment: .top) { SkeuoStatusBarChrome() }
+            .animation(.easeOut(duration: 0.22), value: player.currentSong?.id)
             .onAppear { SkeuoIOS5Appearance.apply() }
     }
 
@@ -72,7 +73,8 @@ struct SkeuoIOS5Root: View {
                     .offset(x: 3, y: 3)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(SkeuoFloatingPressStyle())
+        .transition(.scale(scale: 0.9).combined(with: .opacity))
         .padding(.trailing, 14)
         .padding(.bottom, 96)
         .accessibilityLabel("打开 iOS 5 播放页")
@@ -265,6 +267,15 @@ struct SkeuoRealNowPlaying: View {
     }
 }
 
+private struct SkeuoFloatingPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.92 : 1)
+            .opacity(configuration.isPressed ? 0.82 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
 /// 状态栏沉浸层：用与金属导航栏衔接的深色渐变盖住系统状态栏区域，
 /// 让状态栏不再露出页面白底。图标颜色由 Info.plist 的 LightContent 统一。
 struct SkeuoStatusBarChrome: View {
@@ -293,28 +304,81 @@ enum SkeuoIOS5Appearance {
     @MainActor
     static func apply() {
         let nav = UINavigationBar.appearance()
-        nav.setBackgroundImage(gradient([UIColor(white: 0.80, alpha: 1),
-                                         UIColor(white: 0.36, alpha: 1),
-                                         UIColor(white: 0.18, alpha: 1)]), for: .any, barMetrics: .default)
-        nav.titleTextAttributes = [
+        let navBackground = gradient([UIColor(white: 0.80, alpha: 1),
+                                      UIColor(white: 0.36, alpha: 1),
+                                      UIColor(white: 0.18, alpha: 1)], height: 44)
+        let navAppearance = UINavigationBarAppearance()
+        navAppearance.configureWithOpaqueBackground()
+        navAppearance.backgroundImage = navBackground
+        navAppearance.backgroundColor = UIColor(white: 0.22, alpha: 1)
+        navAppearance.shadowColor = UIColor(white: 1, alpha: 0.35)
+        navAppearance.titleTextAttributes = [
             .foregroundColor: UIColor.white,
-            .font: UIFont.boldSystemFont(ofSize: 17)
+            .font: UIFont.boldSystemFont(ofSize: 17),
+            .shadow: shadow()
         ]
+        navAppearance.largeTitleTextAttributes = [
+            .foregroundColor: UIColor.white,
+            .shadow: shadow()
+        ]
+        nav.standardAppearance = navAppearance
+        nav.compactAppearance = navAppearance
+        nav.scrollEdgeAppearance = navAppearance
         nav.tintColor = .white
 
+        UIBarButtonItem.appearance().setTitleTextAttributes([
+            .foregroundColor: UIColor.white,
+            .font: UIFont.boldSystemFont(ofSize: 12),
+            .shadow: shadow()
+        ], for: .normal)
+
         let tab = UITabBar.appearance()
-        tab.setBackgroundImage(gradient([UIColor(white: 0.18, alpha: 1),
-                                         UIColor(white: 0.06, alpha: 1)]), for: .any, barMetrics: .default)
+        let tabAppearance = UITabBarAppearance()
+        tabAppearance.configureWithOpaqueBackground()
+        tabAppearance.backgroundImage = gradient([UIColor(white: 0.18, alpha: 1),
+                                                  UIColor(white: 0.06, alpha: 1)], height: 49)
+        tabAppearance.backgroundColor = UIColor(white: 0.12, alpha: 1)
+        tabAppearance.shadowColor = UIColor(white: 0, alpha: 0.9)
+        for itemAppearance in [tabAppearance.stackedLayoutAppearance,
+                               tabAppearance.inlineLayoutAppearance,
+                               tabAppearance.compactInlineLayoutAppearance] {
+            itemAppearance.normal.iconColor = UIColor(white: 0.66, alpha: 1)
+            itemAppearance.normal.titleTextAttributes = [.foregroundColor: UIColor(white: 0.66, alpha: 1)]
+            itemAppearance.selected.iconColor = .white
+            itemAppearance.selected.titleTextAttributes = [.foregroundColor: UIColor.white]
+        }
+        tab.standardAppearance = tabAppearance
+        tab.scrollEdgeAppearance = tabAppearance
         tab.tintColor = UIColor(SkeuoColor.accent)
         tab.unselectedItemTintColor = UIColor(white: 0.66, alpha: 1)
-        UITabBarItem.appearance().setTitleTextAttributes(
-            [.foregroundColor: UIColor.white],
-            for: .selected
-        )
+
+        UISwitch.appearance().onTintColor = UIColor(SkeuoColor.accent)
+        UISlider.appearance().minimumTrackTintColor = UIColor(SkeuoColor.accent)
+        UISlider.appearance().maximumTrackTintColor = UIColor(white: 0.78, alpha: 1)
+        UISlider.appearance().thumbTintColor = .white
+        UISegmentedControl.appearance().selectedSegmentTintColor = UIColor(SkeuoColor.accent)
+        UISegmentedControl.appearance().setTitleTextAttributes([.foregroundColor: UIColor.white], for: .selected)
+        UISegmentedControl.appearance().setTitleTextAttributes([.foregroundColor: UIColor(white: 0.2, alpha: 1)], for: .normal)
+        UIPageControl.appearance().currentPageIndicatorTintColor = UIColor(SkeuoColor.accent)
+        UIPageControl.appearance().pageIndicatorTintColor = UIColor(white: 0.72, alpha: 1)
+        UISearchBar.appearance().barTintColor = UIColor(white: 0.72, alpha: 1)
+        UISearchBar.appearance().tintColor = UIColor(SkeuoColor.accent)
+        UITableView.appearance().separatorColor = UIColor(white: 0.86, alpha: 1)
+        UIToolbar.appearance().setBackgroundImage(gradient([UIColor(white: 0.72, alpha: 1),
+                                                            UIColor(white: 0.40, alpha: 1)], height: 44),
+                                                 forToolbarPosition: .any, barMetrics: .default)
     }
 
-    private static func gradient(_ colors: [UIColor]) -> UIImage {
-        let size = CGSize(width: 1, height: 44)
+    private static func shadow() -> NSShadow {
+        let shadow = NSShadow()
+        shadow.shadowColor = UIColor.black.withAlphaComponent(0.55)
+        shadow.shadowOffset = CGSize(width: 0, height: -1)
+        shadow.shadowBlurRadius = 1
+        return shadow
+    }
+
+    private static func gradient(_ colors: [UIColor], height: CGFloat) -> UIImage {
+        let size = CGSize(width: 1, height: height)
         return UIGraphicsImageRenderer(size: size).image { ctx in
             let cg = ctx.cgContext
             let space = CGColorSpaceCreateDeviceRGB()

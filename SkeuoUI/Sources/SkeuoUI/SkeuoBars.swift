@@ -150,6 +150,7 @@ public struct SkeuoTabBar: View {
                 .fill(Color.white.opacity(0.22))
                 .frame(height: SkeuoMetrics.hairline)
         }
+        .animation(.easeOut(duration: 0.18), value: selection)
     }
 
     private func tab(item: SkeuoTabItem, index: Int) -> some View {
@@ -163,6 +164,7 @@ public struct SkeuoTabBar: View {
                 .lineLimit(1)
         }
         .foregroundStyle(selected ? SkeuoColor.textOnDark : Color(white: 0.66))
+        .scaleEffect(selected ? 1.03 : 1)
         .frame(maxWidth: .infinity)
         .frame(height: SkeuoMetrics.tabBarHeight)
         .background {
