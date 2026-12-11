@@ -47,7 +47,7 @@ struct SkeuoIOS5Root: View {
                     .environment(AppServices.shared.sourceManager)
             }
             .overlay(alignment: .top) { SkeuoStatusBarChrome() }
-            .animation(.easeOut(duration: 0.22), value: player.currentSong?.id)
+            .animation(SkeuoMotion.panel, value: player.currentSong?.id)
             .onAppear { SkeuoIOS5Appearance.apply() }
     }
 
@@ -275,7 +275,7 @@ private struct SkeuoFloatingPressStyle: ButtonStyle {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.92 : 1)
             .opacity(configuration.isPressed ? 0.82 : 1)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+            .animation(SkeuoMotion.press, value: configuration.isPressed)
     }
 }
 

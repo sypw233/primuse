@@ -150,7 +150,7 @@ public struct SkeuoTabBar: View {
                 .fill(Color.white.opacity(0.22))
                 .frame(height: SkeuoMetrics.hairline)
         }
-        .animation(.easeOut(duration: 0.18), value: selection)
+        .animation(SkeuoMotion.selection, value: selection)
     }
 
     private func tab(item: SkeuoTabItem, index: Int) -> some View {

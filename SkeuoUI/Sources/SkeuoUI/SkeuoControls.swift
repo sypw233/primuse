@@ -37,7 +37,7 @@ public struct SkeuoButton: View {
         content
             .opacity(isEnabled ? 1 : 0.45)
             .scaleEffect(isPressed ? 0.96 : 1)
-            .animation(.easeOut(duration: 0.12), value: isPressed)
+            .animation(SkeuoMotion.press, value: isPressed)
             .onTapGesture {
                 guard isEnabled else { return }
                 action()
