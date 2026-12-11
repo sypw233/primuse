@@ -13,6 +13,9 @@ struct SkeuoIOS5Root: View {
 
     var body: some View {
         ContentView(homeModel: homeModel)
+            .tint(SkeuoColor.accent)
+            .environment(\.defaultMinListRowHeight, SkeuoMetrics.rowHeight)
+            .environment(\.font, .custom("HelveticaNeue", size: 17))
             .toolbar(.hidden, for: .tabBar)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 SkeuoTabBar(
@@ -281,7 +284,7 @@ private struct SkeuoFloatingPressStyle: ButtonStyle {
 struct SkeuoStatusBarChrome: View {
     var body: some View {
         GeometryReader { proxy in
-            let height = max(proxy.safeAreaInsets.top, SkeuoMetrics.safeAreaTop)
+            let height = proxy.safeAreaInsets.top > 0 ? proxy.safeAreaInsets.top : SkeuoMetrics.safeAreaTop
             LinearGradient(
                 colors: [Color(white: 0.02), Color(white: 0.10)],
                 startPoint: .top,
