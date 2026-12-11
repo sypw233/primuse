@@ -4084,6 +4084,7 @@ struct SkeuoIOS5Root: View {
                     .environment(AppServices.shared.musicLibrary)
                     .environment(AppServices.shared.sourceManager)
             }
+            .overlay(alignment: .top) { SkeuoStatusBarChrome() }
             .onAppear { SkeuoIOS5Appearance.apply() }
     }
 
@@ -4302,6 +4303,30 @@ struct SkeuoRealNowPlaying: View {
     private func timecode(_ seconds: TimeInterval) -> String {
         let s = max(0, Int(seconds.rounded()))
         return String(format: "%d:%02d", s / 60, s % 60)
+    }
+}
+
+/// 状态栏沉浸层：用与金属导航栏衔接的深色渐变盖住系统状态栏区域，
+/// 让状态栏不再露出页面白底。图标颜色由 Info.plist 的 LightContent 统一。
+struct SkeuoStatusBarChrome: View {
+    var body: some View {
+        GeometryReader { proxy in
+            let height = max(proxy.safeAreaInsets.top, SkeuoMetrics.safeAreaTop)
+            LinearGradient(
+                colors: [Color(white: 0.02), Color(white: 0.10)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .frame(height: height)
+            .overlay(alignment: .bottom) {
+                Rectangle()
+                    .fill(Color.white.opacity(0.22))
+                    .frame(height: 0.5)
+            }
+            .frame(maxWidth: .infinity, alignment: .top)
+        }
+        .ignoresSafeArea(edges: .top)
+        .allowsHitTesting(false)
     }
 }
 
