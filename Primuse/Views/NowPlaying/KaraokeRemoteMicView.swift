@@ -395,7 +395,13 @@ extension KaraokeRemoteMicController {
                 var raw = [Float](repeating: 0, count: 4_096)
                 let fresh = raw.withUnsafeMutableBufferPointer { ring.readLatest(4_096, into: $0.baseAddress!) }
                 guard fresh else { return .none }
-                let window = (0..<2_048).map { (raw[2 * $0] + raw[2 * $0 + 1]) * 0.5 }
+                var window = [Float]()
+                window.reserveCapacity(2_048)
+                for frame in 0..<2_048 {
+                    let leftSample = raw[frame * 2]
+                    let rightSample = raw[frame * 2 + 1]
+                    window.append((leftSample + rightSample) * 0.5)
+                }
                 guard let estimate = detector.detect(window), estimate.confidence >= 0.6 else { return .some(nil) }
                 return .some(estimate.midiNote)
             }.value

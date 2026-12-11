@@ -12,6 +12,7 @@ on:
     paths:
       - "Primuse/Views/ContentView.swift"
       - "Primuse/Views/NowPlaying/SkeuoIOS5Root.swift"
+      - "Primuse/Views/NowPlaying/KaraokeRemoteMicView.swift"
       - "Primuse/App/PrimuseApp.swift"
       - "SkeuoUI/**"
       - "project.yml"
