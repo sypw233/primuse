@@ -16,50 +16,36 @@ struct PlaylistImportTrailingToolbar: ToolbarContent {
 
     @ToolbarContentBuilder
     var body: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            trailingControl
+        }
+    }
+
+    private var trailingControl: AnyView {
         if showBatchConfirm {
-            batchConfirmItem
-        } else if showFilePicker {
-            filePickerItem
-        } else if showDone {
-            doneItem
-        } else if showConfirm {
-            confirmItem
+            return AnyView(
+                Button(action: onConfirmBatch) { Text(verbatim: batchConfirmTitle) }
+                    .fontWeight(.semibold)
+                    .disabled(!canConfirmBatch)
+            )
         }
-    }
-
-    @ToolbarContentBuilder
-    private var batchConfirmItem: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
-            Button(action: onConfirmBatch) { Text(verbatim: batchConfirmTitle) }
-                .fontWeight(.semibold)
-                .disabled(!canConfirmBatch)
+        if showFilePicker {
+            return AnyView(
+                Button(action: onPickFile) {
+                    Label("playlist_import_pick_file", systemImage: "folder")
+                }
+            )
         }
-    }
-
-    @ToolbarContentBuilder
-    private var filePickerItem: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
-            Button(action: onPickFile) {
-                Label("playlist_import_pick_file", systemImage: "folder")
-            }
+        if showDone {
+            return AnyView(Button("done", action: onDone).fontWeight(.semibold))
         }
-    }
-
-    @ToolbarContentBuilder
-    private var doneItem: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
-            Button("done", action: onDone)
-                .fontWeight(.semibold)
+        if showConfirm {
+            return AnyView(
+                Button(action: onConfirm) { Text(confirmTitleKey) }
+                    .fontWeight(.semibold)
+                    .disabled(!canConfirmImport)
+            )
         }
-    }
-
-    @ToolbarContentBuilder
-    private var confirmItem: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
-            Button(action: onConfirm) { Text(confirmTitleKey) }
-                .fontWeight(.semibold)
-                .disabled(!canConfirmImport)
-        }
+        return AnyView(EmptyView())
     }
 }
-
