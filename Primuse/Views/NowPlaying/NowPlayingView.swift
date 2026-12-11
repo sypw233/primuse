@@ -19399,7 +19399,7 @@ struct LyricsScrollView: View, @MainActor Equatable {
     private static let lyricsMaxScale: Double = 1.8
 
     /// 字号或字体(#332)变了,各行的高度跟着变,当前行要重新对准。
-    private struct LyricsTypography: Equatable {
+    fileprivate struct LyricsTypography: Equatable {
         let fontScale: Double
         let typeface: LyricsTypeface
     }
@@ -20045,7 +20045,7 @@ struct LyricsScrollView: View, @MainActor Equatable {
 
     @MainActor
     private final class LyricScrollRestoreState {
-        private struct Key: Equatable {
+        fileprivate struct Key: Equatable {
             let songID: String?
             let lyricsRevision: UInt
             let target: LyricsScrollTarget?
@@ -20097,7 +20097,7 @@ struct LyricsScrollView: View, @MainActor Equatable {
         }
     }
 
-    private struct LyricsPlaybackActivityHost: View {
+    fileprivate struct LyricsPlaybackActivityHost: View {
         let player: AudioPlayerService
         let presentation: NowPlayingLyricsPresentation?
         let isSceneActive: Bool
@@ -20165,7 +20165,7 @@ struct LyricsScrollView: View, @MainActor Equatable {
         }
     }
 
-    private struct LyricsScrollRestoreHost: View {
+    fileprivate struct LyricsScrollRestoreHost: View {
         let songID: String?
         let lyricsRevision: UInt
         let isSceneActive: Bool
@@ -20187,13 +20187,13 @@ struct LyricsScrollView: View, @MainActor Equatable {
         }
     }
 
-    private enum LyricsScrollTarget: Hashable {
+    fileprivate enum LyricsScrollTarget: Hashable {
         case line(id: String)
         case interlude(afterLineID: String)
         case intro
     }
 
-    private enum ActiveInterludeMarker: Equatable {
+    fileprivate enum ActiveInterludeMarker: Equatable {
         case intro
         case afterLine(Int)
     }
@@ -20211,7 +20211,7 @@ struct LyricsScrollView: View, @MainActor Equatable {
         return .line(id: lyrics[currentLineIndex].id)
     }
 
-    private struct PlaybackFollowTaskIdentity: Hashable {
+    fileprivate struct PlaybackFollowTaskIdentity: Hashable {
         let showsSimulatedWordTiming: Bool
         let songID: String?
         let lyricsRevision: UInt
@@ -20563,7 +20563,7 @@ struct LyricsScrollView: View, @MainActor Equatable {
         }
     }
 
-    private struct LyricRowEntry: Identifiable {
+    fileprivate struct LyricRowEntry: Identifiable {
         let index: Int
         let line: LyricLine
         var id: LyricsScrollTarget { .line(id: line.id) }
@@ -21085,7 +21085,7 @@ struct LyricsScrollView: View, @MainActor Equatable {
     }
 
     /// 字级模式 row 的视觉状态。
-    private struct RowActivity {
+    fileprivate struct RowActivity {
         var opacity: Double
         var scale: Double
     }
