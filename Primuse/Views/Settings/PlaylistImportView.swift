@@ -237,34 +237,21 @@ struct PlaylistImportView: View {
         }
     }
 
-    @ToolbarContentBuilder
     private var trailingToolbarItem: some ToolbarContent {
-        if preview == nil, !batchItems.isEmpty {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { confirmBatch() } label: { Text(verbatim: batchConfirmTitle) }
-                    .fontWeight(.semibold)
-                    .disabled(!canConfirmBatch)
-            }
-        } else if preview == nil, sourceMode == .file {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    showFileImporter = true
-                } label: {
-                    Label("playlist_import_pick_file", systemImage: "folder")
-                }
-            }
-        } else if isReviewingBatchItem {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("done") { finishReviewingBatchItem() }
-                    .fontWeight(.semibold)
-            }
-        } else if preview != nil {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { confirm() } label: { Text(confirmTitleKey) }
-                    .fontWeight(.semibold)
-                    .disabled(!canConfirmImport)
-            }
-        }
+        PlaylistImportTrailingToolbar(
+            showBatchConfirm: preview == nil && !batchItems.isEmpty,
+            showFilePicker: preview == nil && sourceMode == .file,
+            showDone: isReviewingBatchItem,
+            showConfirm: preview != nil,
+            batchConfirmTitle: batchConfirmTitle,
+            canConfirmBatch: canConfirmBatch,
+            canConfirmImport: canConfirmImport,
+            confirmTitleKey: confirmTitleKey,
+            onConfirmBatch: { confirmBatch() },
+            onPickFile: { showFileImporter = true },
+            onDone: { finishReviewingBatchItem() },
+            onConfirm: { confirm() }
+        )
     }
 
     /// 加入「我喜欢」不需要名字, 至少要匹配到一首; 新建歌单需要名字, 保留置灰条目时

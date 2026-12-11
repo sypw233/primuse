@@ -14,6 +14,8 @@ on:
       - "Primuse/Views/NowPlaying/SkeuoIOS5Root.swift"
       - "Primuse/Views/NowPlaying/KaraokeRemoteMicView.swift"
       - "Primuse/Views/Library/SpokenWordLibraryView.swift"
+      - "Primuse/Views/Settings/PlaylistImportView.swift"
+      - "Primuse/Views/Settings/PlaylistImportTrailingToolbar.swift"
       - "Primuse/App/PrimuseApp.swift"
       - "SkeuoUI/**"
       - "project.yml"
