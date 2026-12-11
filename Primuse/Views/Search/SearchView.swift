@@ -1296,7 +1296,7 @@ struct SearchView: View {
         #endif
     }
 
-    var body: some View {
+    private var searchContent: some View {
         // macOS: 不再自带 NavigationStack —— SearchView 已经渲染在
         // MacDetailContainer 的栈里, 点专辑/艺术家结果时直接 push 到主栈,
         // 跟从专辑网格点进去走同一条导航 (返回按钮 / 路由复位都一致), 不会
@@ -1377,6 +1377,10 @@ struct SearchView: View {
                 pendingInsecureStation?.url.flatMap(TrustedHTTPTransport.trustTarget(for:)) ?? ""
             ))
         }
+    }
+
+    var body: some View {
+        searchContent
         .onReceive(NotificationCenter.default.publisher(for: CloudKVSSync.externalChangeNotification)) { note in
             guard let key = note.userInfo?["key"] as? String,
                   key == SearchHistoryStore.key else { return }
