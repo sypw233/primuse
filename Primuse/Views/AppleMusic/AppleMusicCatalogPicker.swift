@@ -29,25 +29,9 @@ struct AppleMusicCatalogPickerButton: View {
     }
 
     var body: some View {
-        if #available(iOS 27.0, *) {
-            VStack(alignment: .leading, spacing: 6) {
-                Button {
-                    isPresented = true
-                } label: {
-                    Label("apple_music_pick_from_catalog", systemImage: "plus.magnifyingglass")
-                }
-                .disabled(status == .adding)
-                .musicPicker(isPresented: $isPresented, selection: $picked)
-                .onChange(of: picked) { _, songs in
-                    guard !songs.isEmpty else { return }
-                    Task { await addToLibrary(songs) }
-                }
-
-                if let status {
-                    statusLabel(status)
-                }
-            }
-        }
+        // `.musicPicker` 与 iOS 27 SDK 绑定；Xcode 26 构建下隐藏入口，
+        // Apple Music 目录导入仍可通过现有搜索/添加流程完成。
+        EmptyView()
     }
 
     @ViewBuilder

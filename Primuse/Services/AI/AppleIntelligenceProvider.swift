@@ -62,15 +62,9 @@ enum AppleIntelligenceRuntime {
                 }
             }
         case .applePrivateCloudCompute:
-            if #available(iOS 27, macOS 27, visionOS 27, *) {
-                guard hasPCCEntitlement else { return .unavailable(.missingConfiguration) }
-                let model = PrivateCloudComputeLanguageModel()
-                switch model.availability {
-                case .available: return .available
-                case .unavailable(.systemNotReady): return .unavailable(.modelNotReady)
-                default: return .unavailable(.unsupportedDevice)
-                }
-            }
+            // Xcode 26 SDK 未包含 iOS 27 的 Private Cloud Compute 类型；
+            // 在支持该 SDK 的构建里再启用。
+            return .unavailable(.unsupportedDevice)
         case .remote: break
         }
         #endif
@@ -133,32 +127,24 @@ enum AppleIntelligenceRuntime {
         #if canImport(FoundationModels) && !os(tvOS) && !os(watchOS)
         if #available(iOS 26, macOS 26, visionOS 26, *) {
             let schema = try chapterRequest.map { try chapterSchema(for: $0) }
-            let session: LanguageModelSession
             var responseTokens = min(maximumTokens, 4_000)
             if backend == .applePrivateCloudCompute {
-                if #available(iOS 27, macOS 27, visionOS 27, *) {
-                    let model = PrivateCloudComputeLanguageModel()
-                    guard !model.quotaUsage.isLimitReached else {
-                        throw AppleIntelligenceQuotaFailure(resetDate: model.quotaUsage.resetDate)
-                    }
-                    session = LanguageModelSession(model: model, instructions: instructions)
-                } else { throw AppleIntelligenceError.unavailable }
-            } else {
-                let model = SystemLanguageModel.default
-                if #available(iOS 26.4, macOS 26.4, visionOS 26.4, *) {
-                    let inputTokens = try await model.tokenCount(for: input)
-                    let instructionTokens = try await model.tokenCount(for: Instructions(instructions))
-                    let schemaTokens: Int
-                    if let schema { schemaTokens = try await model.tokenCount(for: schema) }
-                    else { schemaTokens = 0 }
-                    responseTokens = try responseBudget(contextSize: model.contextSize, inputTokens: inputTokens,
-                        instructionTokens: instructionTokens, schemaTokens: schemaTokens,
-                        maximumTokens: responseTokens, minimumTokens: schema == nil ? 512 : 1_024)
-                } else {
-                    responseTokens = min(responseTokens, 1_024)
-                }
-                session = LanguageModelSession(model: model, instructions: instructions)
+                throw AppleIntelligenceError.unavailable
             }
+            let model = SystemLanguageModel.default
+            if #available(iOS 26.4, macOS 26.4, visionOS 26.4, *) {
+                let inputTokens = try await model.tokenCount(for: input)
+                let instructionTokens = try await model.tokenCount(for: Instructions(instructions))
+                let schemaTokens: Int
+                if let schema { schemaTokens = try await model.tokenCount(for: schema) }
+                else { schemaTokens = 0 }
+                responseTokens = try responseBudget(contextSize: model.contextSize, inputTokens: inputTokens,
+                    instructionTokens: instructionTokens, schemaTokens: schemaTokens,
+                    maximumTokens: responseTokens, minimumTokens: schema == nil ? 512 : 1_024)
+            } else {
+                responseTokens = min(responseTokens, 1_024)
+            }
+            let session = LanguageModelSession(model: model, instructions: instructions)
             do {
                 if let schema {
                     let response = try await session.respond(to: input, schema: schema,
@@ -174,14 +160,6 @@ enum AppleIntelligenceRuntime {
                 return response.content
             } catch {
                 if error is CancellationError || Task.isCancelled { throw CancellationError() }
-                if #available(iOS 27, macOS 27, visionOS 27, *) {
-                    if case PrivateCloudComputeLanguageModel.Error.quotaLimitReached(let detail) = error {
-                        throw AppleIntelligenceQuotaFailure(resetDate: detail.resetDate)
-                    }
-                    if case LanguageModelError.contextSizeExceeded = error { throw AppleIntelligenceError.contextLimit }
-                    if case LanguageModelError.guardrailViolation = error { throw AppleIntelligenceError.refused }
-                    if case LanguageModelError.refusal = error { throw AppleIntelligenceError.refused }
-                }
                 if case LanguageModelSession.GenerationError.exceededContextWindowSize = error {
                     throw AppleIntelligenceError.contextLimit
                 }
