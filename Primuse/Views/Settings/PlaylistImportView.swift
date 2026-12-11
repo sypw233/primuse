@@ -215,44 +215,47 @@ struct PlaylistImportView: View {
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                if isReviewingBatchItem {
-                    Button { finishReviewingBatchItem() } label: {
-                        Label("back", systemImage: "chevron.backward")
-                    }
-                } else {
-                    Button("cancel") { dismiss() }
+        .toolbar { iosToolbar }
+    }
+
+    @ToolbarContentBuilder
+    private var iosToolbar: some ToolbarContent {
+        ToolbarItem(placement: .cancellationAction) {
+            if isReviewingBatchItem {
+                Button { finishReviewingBatchItem() } label: {
+                    Label("back", systemImage: "chevron.backward")
+                }
+            } else {
+                Button("cancel") { dismiss() }
+            }
+        }
+        if preview == nil, !batchItems.isEmpty {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { confirmBatch() } label: { Text(verbatim: batchConfirmTitle) }
+                    .fontWeight(.semibold)
+                    .disabled(!canConfirmBatch)
+            }
+        } else if preview == nil, sourceMode == .file {
+            // 没选文件时, 顶部一个明显的「选择文件」入口 —— Form 内的
+            // .borderedProminent 按钮在 iOS 26 偶尔渲染成跟背景同色看
+            // 不见, 工具栏入口更稳。
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    showFileImporter = true
+                } label: {
+                    Label("playlist_import_pick_file", systemImage: "folder")
                 }
             }
-            if preview == nil, !batchItems.isEmpty {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { confirmBatch() } label: { Text(verbatim: batchConfirmTitle) }
-                        .fontWeight(.semibold)
-                        .disabled(!canConfirmBatch)
-                }
-            } else if preview == nil, sourceMode == .file {
-                // 没选文件时, 顶部一个明显的「选择文件」入口 —— Form 内的
-                // .borderedProminent 按钮在 iOS 26 偶尔渲染成跟背景同色看
-                // 不见, 工具栏入口更稳。
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showFileImporter = true
-                    } label: {
-                        Label("playlist_import_pick_file", systemImage: "folder")
-                    }
-                }
-            } else if isReviewingBatchItem {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("done") { finishReviewingBatchItem() }
-                        .fontWeight(.semibold)
-                }
-            } else if preview != nil {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { confirm() } label: { Text(confirmTitleKey) }
-                        .fontWeight(.semibold)
-                        .disabled(!canConfirmImport)
-                }
+        } else if isReviewingBatchItem {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("done") { finishReviewingBatchItem() }
+                    .fontWeight(.semibold)
+            }
+        } else if preview != nil {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { confirm() } label: { Text(confirmTitleKey) }
+                    .fontWeight(.semibold)
+                    .disabled(!canConfirmImport)
             }
         }
     }
