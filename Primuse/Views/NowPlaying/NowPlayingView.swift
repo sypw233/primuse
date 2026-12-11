@@ -11,7 +11,7 @@ enum PlayerNavigationDestination {
     case settings
 }
 
-private struct PlayerNavigationActionKey: EnvironmentKey {
+fileprivate struct PlayerNavigationActionKey: EnvironmentKey {
     static let defaultValue: (@MainActor (PlayerNavigationDestination) -> Void)? = nil
 }
 
@@ -171,7 +171,7 @@ struct NowPlayingAppearance {
 }
 
 /// 「更多」摆进有声书、播客那几格时的写法,和旁边的文字稿、目录键一样。
-private struct NowPlayingMoreMenuPlainLabel: Equatable {
+fileprivate struct NowPlayingMoreMenuPlainLabel: Equatable {
     let font: Font
     let tint: Color
     let height: CGFloat
@@ -180,7 +180,7 @@ private struct NowPlayingMoreMenuPlainLabel: Equatable {
 }
 
 /// 「更多」作为最下面那一排的一块时的样子,跟同一排别的块一样(`SpokenWordTileFace`)。
-private struct NowPlayingMoreMenuTileStyle: Equatable {
+fileprivate struct NowPlayingMoreMenuTileStyle: Equatable {
     let layout: SpokenWordActionTiles.Layout
     let tileHeight: CGFloat
     let labelStyle: SpokenWordTileLabelStyle
@@ -189,7 +189,7 @@ private struct NowPlayingMoreMenuTileStyle: Equatable {
 }
 
 /// 播放页浮动圆钮的玻璃底样式。
-private enum NowPlayingChromeGlass: Equatable {
+fileprivate enum NowPlayingChromeGlass: Equatable {
     /// 固定深色玻璃，用于背景固定为深色的效果画面。
     case immersive
     /// 跟随明暗外观。普通模式的背景是取色渐变，浅色外观下底也得是浅的 ——
@@ -200,7 +200,7 @@ private enum NowPlayingChromeGlass: Equatable {
 }
 
 /// 原生全屏底部播放条的玻璃底：浮在内容上时垫一块高透玻璃，不浮时原样。
-private struct NowPlayingDockPlate: ViewModifier {
+fileprivate struct NowPlayingDockPlate: ViewModifier {
     let isFloating: Bool
     let strokeTint: Color
     @Environment(\.colorScheme) private var colorScheme
@@ -228,7 +228,7 @@ private struct NowPlayingDockPlate: ViewModifier {
 ///
 /// iOS 26 / macOS 26 起采用面向媒体背景的 `.clear` Liquid Glass，仅叠极淡明暗护底，避免浅色下泛成死白圆饼；
 /// 更早系统退回 `.ultraThinMaterial` 加轻透护底与细描边。
-private struct NowPlayingAdaptiveGlass<S: InsettableShape>: ViewModifier {
+fileprivate struct NowPlayingAdaptiveGlass<S: InsettableShape>: ViewModifier {
     let shape: S
     let appearance: NowPlayingAppearance
     let tint: Color
@@ -344,7 +344,7 @@ struct NowPlayingHeaderButtonChrome: ViewModifier {
 }
 
 /// `ImmersiveGlassActionLabel` 的自适应版本。尺寸与字重照抄，只换底。
-private struct NowPlayingGlassActionLabel: View {
+fileprivate struct NowPlayingGlassActionLabel: View {
     var symbol: String
     var appearance: NowPlayingAppearance
     var tint: Color
@@ -365,7 +365,7 @@ private struct NowPlayingGlassActionLabel: View {
     }
 }
 
-private struct NowPlayingGlassActionButton: View {
+fileprivate struct NowPlayingGlassActionButton: View {
     var symbol: String
     var label: LocalizedStringKey
     var appearance: NowPlayingAppearance
@@ -395,7 +395,7 @@ private struct NowPlayingGlassActionButton: View {
 /// 预览里看到的就是播放页的背景。
 struct NowPlayingAmbientBackdrop: View {
     @Environment(\.playerBackdropMode) private var previewBackdropMode
-    private enum AmbientBackdropTuning {
+    fileprivate enum AmbientBackdropTuning {
         static let transitionDuration = 0.5
     }
 
@@ -863,7 +863,7 @@ struct AdaptiveNowPlayingBackdrop: View {
 }
 
 #if os(iOS)
-private struct WindowSafeAreaInsetsReader: UIViewRepresentable {
+fileprivate struct WindowSafeAreaInsetsReader: UIViewRepresentable {
     let onChange: (UIEdgeInsets) -> Void
 
     func makeUIView(context: Context) -> ReaderView {
@@ -908,11 +908,11 @@ private struct WindowSafeAreaInsetsReader: UIViewRepresentable {
     }
 }
 
-private struct NowPlayingAlbumTransitionID: Hashable {
+fileprivate struct NowPlayingAlbumTransitionID: Hashable {
     let albumID: String
 }
 
-private struct NowPlayingAlbumTransitionSourceModifier: ViewModifier {
+fileprivate struct NowPlayingAlbumTransitionSourceModifier: ViewModifier {
     let albumID: String?
     let namespace: Namespace.ID
     let cornerRadius: CGFloat
@@ -945,7 +945,7 @@ enum LyricsArtworkPlacement: Hashable {
     case landscapeChrome
 }
 
-private struct LyricsArtworkAnchor {
+fileprivate struct LyricsArtworkAnchor {
     let bounds: Anchor<CGRect>
     let cornerRadius: CGFloat
     let shadow: LyricsArtworkShadow
@@ -978,7 +978,7 @@ private extension CGRect {
     }
 }
 
-private struct LyricsArtworkAnchorKey: PreferenceKey {
+fileprivate struct LyricsArtworkAnchorKey: PreferenceKey {
     static let defaultValue: [LyricsArtworkPlacement: LyricsArtworkAnchor] = [:]
 
     static func reduce(
@@ -1198,7 +1198,7 @@ struct LyricsArtworkCardFlight: ViewModifier {
     }
 }
 
-private struct LyricsArtworkMotion: ViewModifier {
+fileprivate struct LyricsArtworkMotion: ViewModifier {
     let flight: LyricsArtworkFlight
     let usesCompositorTransform: Bool
 
@@ -1280,7 +1280,7 @@ struct NowPlayingCardArtworkCompositor<Artwork: View>: UIViewControllerRepresent
 
 @MainActor
 final class NowPlayingCardArtworkStageController<Artwork: View>: UIViewController {
-    private struct EnvironmentSnapshot: Equatable {
+    fileprivate struct EnvironmentSnapshot: Equatable {
         var colorScheme: ColorScheme
         var displayScale: CGFloat
         var scenePhase: ScenePhase
@@ -1298,7 +1298,7 @@ final class NowPlayingCardArtworkStageController<Artwork: View>: UIViewControlle
         }
     }
 
-    private struct HostedArtwork: View {
+    fileprivate struct HostedArtwork: View {
         let artwork: Artwork
         let renderSize: CGFloat
         let environment: EnvironmentValues
@@ -1672,7 +1672,7 @@ enum NowPlayingLyricsHandoffAnimation {
 }
 
 /// 绘制尺寸那张方图里居中留下 `size` 那么大的圆角矩形。
-private struct LyricsArtworkClipShape: Shape {
+fileprivate struct LyricsArtworkClipShape: Shape {
     var size: CGSize
     var cornerRadius: CGFloat
 
@@ -1692,7 +1692,7 @@ private struct LyricsArtworkClipShape: Shape {
 
 /// 顶栏文字和按钮淡入淡出，书封面保留独立的透明度交接。
 /// 音乐封面由布局外的常驻视图绘制，不参与顶栏的淡化。
-private struct LyricsHeaderTransition: Transition {
+fileprivate struct LyricsHeaderTransition: Transition {
     var receivesArtworkFromCover: Bool
 
     func body(content: Content, phase: TransitionPhase) -> some View {
@@ -1719,11 +1719,11 @@ struct PlayerLyricsHandoffOpacity: AnimatableModifier {
     }
 }
 
-private struct LyricsHeaderContentOpacityKey: EnvironmentKey {
+fileprivate struct LyricsHeaderContentOpacityKey: EnvironmentKey {
     static let defaultValue: Double = 1
 }
 
-private struct LyricsHeaderArtworkOpacityKey: EnvironmentKey {
+fileprivate struct LyricsHeaderArtworkOpacityKey: EnvironmentKey {
     static let defaultValue: Double = 1
 }
 
@@ -1740,7 +1740,7 @@ private extension EnvironmentValues {
 }
 
 /// 顶栏里的一块按 `LyricsHeaderTransition` 给的透明度显示。
-private struct LyricsHeaderRevealModifier: ViewModifier {
+fileprivate struct LyricsHeaderRevealModifier: ViewModifier {
     let isArtwork: Bool
     @Environment(\.lyricsHeaderContentOpacity) private var contentOpacity
     @Environment(\.lyricsHeaderArtworkOpacity) private var artworkOpacity
@@ -1759,7 +1759,7 @@ private extension View {
 /// 手机横屏右栏的排法：第一块（歌名那一块）贴上沿，其余的（进度条、传输键、音量条）从下沿往上排，整栏至少
 /// `minimumHeight` 高（卡片封面的边长），两栏的上下边对齐；内容本来就比它高时一块接一块排，和 `VStack` 一样。
 /// 每块按自己的理想高度排，宽度跟这一栏。
-private struct NowPlayingEdgeAlignedColumn: Layout {
+fileprivate struct NowPlayingEdgeAlignedColumn: Layout {
     var minimumHeight: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -1804,7 +1804,7 @@ private struct NowPlayingEdgeAlignedColumn: Layout {
 /// 是「所有布局拼成的条件类型」，第一次展开播放页 SwiftUI 就要把横屏骨架、平板分栏、
 /// 电台、MV 等每一套布局的类型元数据都实例化一遍（采样里首次展开那一卡的大头），
 /// 而竖屏 iPhone 只会用到其中一套。擦掉之后只有真正走到的那一支才实例化。
-private struct NowPlayingDeferredContent: View {
+fileprivate struct NowPlayingDeferredContent: View {
     private let debugLabel: String?
     private let content: () -> AnyView
 
@@ -1852,7 +1852,7 @@ final class NowPlayingLyricsPresentation {
 
 /// 播放页对歌词开关的后续处理(收起沉浸歌词、记下封面落定的位置)。开关只在这层零尺寸视图的
 /// body 里读：整页那一层若读了它，每次切换都要整页重算、所有推迟构造的内容跟着重建。
-private struct NowPlayingLyricsVisibilityObserver: View {
+fileprivate struct NowPlayingLyricsVisibilityObserver: View {
     let presentation: NowPlayingLyricsPresentation
     let isImmersive: Bool
     let onVisibilityChange: (Bool) -> Void
@@ -1872,7 +1872,7 @@ private struct NowPlayingLyricsVisibilityObserver: View {
 
 /// 挂在会照收起状态让出播放控件的那份歌词上:挂着时登记(自动收起只在这几种版面上计时),
 /// 卸下时撤掉,并交给 `onDisappear` 把收起状态清掉。
-private struct NowPlayingCollapsibleLyricsHost: ViewModifier {
+fileprivate struct NowPlayingCollapsibleLyricsHost: ViewModifier {
     let presentation: NowPlayingLyricsPresentation
     let onDisappear: () -> Void
 
@@ -1888,7 +1888,7 @@ private struct NowPlayingCollapsibleLyricsHost: ViewModifier {
 
 /// 歌词页上最后一次操作的时刻、进度条拖没拖着。不可观察:拖动时每一帧都写,不能引起重绘。
 @MainActor
-private final class NowPlayingLyricsChromeIdleClock {
+fileprivate final class NowPlayingLyricsChromeIdleClock {
     private(set) var lastActivityAt = ProcessInfo.processInfo.systemUptime
     /// 正拖着进度条:手指按着不动时没有新的操作,也不能收。
     private(set) var isScrubbing = false
@@ -1954,7 +1954,7 @@ private final class NowPlayingLyricsChromeIdleClock {
 /// 只看不抢:不拦、不延后任何触摸,也不和别的手势互斥,不参与点按、滚动、长按的判定。
 /// 和 `ScreenIdleTouchObserver` 不同,它要一直跟到手指全部抬起才判失败:拖音量条、双指缩放、
 /// 按住不放这几秒里没有新的落指,一落下就判失败的话会在手指底下把控件收掉。
-private final class NowPlayingLyricsTouchObserver: UIGestureRecognizer {
+fileprivate final class NowPlayingLyricsTouchObserver: UIGestureRecognizer {
     /// true:有手指按下;false:全部抬起或被取消。
     var onTouchesChanged: (@MainActor (Bool) -> Void)?
     private var activeTouches = 0
@@ -1998,14 +1998,14 @@ private final class NowPlayingLyricsTouchObserver: UIGestureRecognizer {
 
 /// 歌词页停一会儿自动收起播放控件。条件在这层零尺寸视图的 body 里求值:收起、播放这些状态一变
 /// 只重算这一层,不牵动整页。进歌词页、恢复播放、叫回控件、换歌时从头计时,之后按最后一次操作往后推。
-private struct NowPlayingLyricsChromeAutoHider: View {
+fileprivate struct NowPlayingLyricsChromeAutoHider: View {
     let clock: NowPlayingLyricsChromeIdleClock
     let player: AudioPlayerService
     let conditions: () -> NowPlayingLyricsChromeAutoHidePolicy.Conditions
     let onAutoHide: () -> Void
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
 
-    private struct Countdown: Equatable {
+    fileprivate struct Countdown: Equatable {
         let mayHide: Bool
         let songID: String?
     }
@@ -2047,7 +2047,7 @@ struct PlayerLyricsLoadingTask: View {
     let isDormant: Bool
     let load: () async -> Void
 
-    private struct Identity: Equatable {
+    fileprivate struct Identity: Equatable {
         let songID: String?
         let settled: Bool
         let dormant: Bool
@@ -2105,7 +2105,7 @@ struct PlayerRetainedLyricsTask<Identity: Equatable, Content: View>: View {
 /// 每次都是页面停稳以后才弹出来(#283)。这一条没记过时按同一本书上次的结论猜(一本书的文件一般
 /// 要么都有、要么都没有);播客单集不跨集猜。只是显示上的预判,读出结论后以结论为准。
 @MainActor
-private enum SpokenWordTextPresenceMemo {
+fileprivate enum SpokenWordTextPresenceMemo {
     nonisolated private static let storageKey = "primuse.player.spokenWordTextPresence.v1"
     private static let songLimit = 160
     private static let bookLimit = 80
@@ -2559,7 +2559,7 @@ struct NowPlayingView: View {
 
     /// 翻译、罗马音按哪一首算。休眠时停在收起前那一首:换了歌它们的输入不变、不会去算新的一首
     /// (智能翻译不白花次数);再展开停稳后换成当前这首,没换歌时什么都不重来,译文不闪。
-    private struct LyricTaskSubject: Equatable {
+    fileprivate struct LyricTaskSubject: Equatable {
         let songID: String?
         let title: String?
         let artist: String?
@@ -3246,7 +3246,7 @@ struct NowPlayingView: View {
         }
     }
 
-    private enum LyricsChromeCollapseCause {
+    fileprivate enum LyricsChromeCollapseCause {
         /// 亲手往上翻了一段歌词。
         case scroll
         /// 停在歌词页几秒没操作。
@@ -14123,7 +14123,7 @@ struct MusicVideoSurface: View {
 /// player on iPhone. The previous orientation is restored when the cover closes,
 /// so the rest of the app does not get stranded in landscape.
 @MainActor
-private enum MusicVideoOrientationController {
+fileprivate enum MusicVideoOrientationController {
     private static var restoreMask: UIInterfaceOrientationMask?
 
     static func enterLandscape() {
@@ -14186,7 +14186,7 @@ private enum MusicVideoOrientationController {
     }
 }
 
-private struct PlatformMusicVideoSurface: UIViewRepresentable {
+fileprivate struct PlatformMusicVideoSurface: UIViewRepresentable {
     let player: AVPlayer
 
     func makeUIView(context: Context) -> MusicVideoLayerView {
@@ -14200,7 +14200,7 @@ private struct PlatformMusicVideoSurface: UIViewRepresentable {
     }
 }
 
-private final class MusicVideoLayerView: UIView {
+fileprivate final class MusicVideoLayerView: UIView {
     override static var layerClass: AnyClass { AVPlayerLayer.self }
 
     private var currentPlayer: AVPlayer?
@@ -14254,7 +14254,7 @@ private final class MusicVideoLayerView: UIView {
     }
 }
 #elseif os(macOS)
-private struct PlatformMusicVideoSurface: NSViewRepresentable {
+fileprivate struct PlatformMusicVideoSurface: NSViewRepresentable {
     let player: AVPlayer
 
     func makeNSView(context: Context) -> MusicVideoLayerView {
@@ -14272,7 +14272,7 @@ private struct PlatformMusicVideoSurface: NSViewRepresentable {
 /// 以前是挂在背板层下的子层、只在 layout() 里对齐,SwiftUI 改视图尺寸时不一定触发
 /// layout(),子层停在旧的大尺寸上,画面就溢出播放页左栏、盖住歌词;SwiftUI 的
 /// clipShape 也裁不到 AppKit 视图里的子层。
-private final class MusicVideoLayerView: NSView {
+fileprivate final class MusicVideoLayerView: NSView {
     let playerLayer = AVPlayerLayer()
 
     override init(frame frameRect: NSRect) {
@@ -15229,7 +15229,7 @@ struct ProgressSlider: View {
 
 /// 进度条发光(#319):播放过的那段和播放头外面一圈同色的光晕。播放时亮,暂停时收淡;
 /// 浅色外观下整体压淡,免得在浅底上看着像一道脏阴影。关着时不挂阴影,不白多一层离屏渲染。
-private struct ProgressGlow: ViewModifier {
+fileprivate struct ProgressGlow: ViewModifier {
     let color: Color
     let isEnabled: Bool
     let isLit: Bool
@@ -15256,7 +15256,7 @@ private struct ProgressGlow: ViewModifier {
 /// 「减弱动态效果」、低电量时停住不流动,形状照旧。只在播放页看得见时走钟。
 /// 封面取色时整条线是渐变;「水流」在线上叠一串往播放头走的柔光,「呼吸」让线和外面一圈光一起明暗,
 /// 都在波浪本来就要走的这一个钟里算,不另开动画。
-private struct ProgressWaveFill: View {
+fileprivate struct ProgressWaveFill: View {
     let lineWidth: CGFloat
     let colors: [Color]
     let isFlowing: Bool
@@ -15325,7 +15325,7 @@ private struct ProgressWaveFill: View {
     }
 
     /// 只在选了「呼吸」时挂阴影,别的时候不多一层逐帧的离屏渲染。
-    private struct WaveBreathHalo: ViewModifier {
+    fileprivate struct WaveBreathHalo: ViewModifier {
         let isEnabled: Bool
         let fillOpacity: Double
         let color: Color
@@ -15391,7 +15391,7 @@ private struct ProgressWaveFill: View {
     }
 }
 
-private struct ProgressWaveShape: Shape {
+fileprivate struct ProgressWaveShape: Shape {
     static let amplitude: CGFloat = 3
     static let wavelength: CGFloat = 26
     /// 波峰走过一个波长要的秒数。
@@ -16307,7 +16307,7 @@ struct SongInfoSheet: View {
     #endif
 
     #if os(macOS)
-    private struct MacSongInfoRow: Identifiable {
+    fileprivate struct MacSongInfoRow: Identifiable {
         let id: String
         let label: String
         let value: String
@@ -16940,7 +16940,7 @@ struct AirPlayButton: View {
 }
 
 /// 系统投放键本身。`drawsGlyph` 为 false 时图标着成透明,上面另画设备图标。
-private struct SystemRoutePicker: UIViewRepresentable {
+fileprivate struct SystemRoutePicker: UIViewRepresentable {
     let drawsGlyph: Bool
     let iconOpacity: Double
     @Environment(\.colorScheme) private var colorScheme
@@ -16975,7 +16975,7 @@ private struct SystemRoutePicker: UIViewRepresentable {
 
 /// 投放键的两档颜色:平时淡一些,声音投到别的设备上时按设置里的不透明度柔和呈现(不再刺眼纯白)。
 /// UIKit `withAlphaComponent` 是替换透明度不是相乘,所以平时那档是同一个颜色换成 0.52(增强对比 0.72)。
-private struct AirPlayButtonTint {
+fileprivate struct AirPlayButtonTint {
     let idle: UIColor
     let active: UIColor
 
@@ -16994,7 +16994,7 @@ private struct AirPlayButtonTint {
 
 /// 盖在透明的系统投放键上的设备图标。投放键的框给得比图标大(要留点按范围),按框撑满画会比旁边的
 /// 按钮大一圈;所以用同一排按钮的字号画,换成耳机、HomePod 也和旁边一般大。
-private struct AirPlayDeviceGlyph: View {
+fileprivate struct AirPlayDeviceGlyph: View {
     let symbol: String
     let font: Font?
     let iconOpacity: Double
@@ -17035,11 +17035,11 @@ struct AirPlayButton: View {
 /// progress and lyric scroll state are intentionally absent, so their frequent
 /// updates cannot invalidate an already-presented menu.
 /// `.sheet(item:)` 要一个 Identifiable; 书详情只认书的 id。
-private struct NowPlayingBookRoute: Identifiable {
+fileprivate struct NowPlayingBookRoute: Identifiable {
     let id: String
 }
 
-private struct NowPlayingMoreMenuSnapshot: Equatable {
+fileprivate struct NowPlayingMoreMenuSnapshot: Equatable {
     let hiddenMenuItems: Set<NowPlayingMenuItem>
 
     func shows(_ item: NowPlayingMenuItem) -> Bool { !hiddenMenuItems.contains(item) }
@@ -17174,7 +17174,7 @@ private struct NowPlayingMoreMenuSnapshot: Equatable {
 
 /// 有声内容的目录、全屏文字稿两个弹出页和文字稿偏移的通知。单独成一个修饰:播放页那条修饰链
 /// 已经长到编译器推断不过来,别再往上加(#320)。
-private struct NowPlayingSpokenWordTextPresentations: ViewModifier {
+fileprivate struct NowPlayingSpokenWordTextPresentations: ViewModifier {
     @Binding var showChapterList: Bool
     @Binding var contentsRequestedTab: SpokenWordContentsView.Tab?
     @Binding var showsTranscriptReader: Bool
@@ -17284,7 +17284,7 @@ struct NowPlayingBarRowLayout: Layout {
 
 /// 同一份存储串只解一次:播放页每次重画都要读好几遍配置。
 @MainActor
-private enum NowPlayingControlLayoutCache {
+fileprivate enum NowPlayingControlLayoutCache {
     private static var storage = ""
     private static var layout = NowPlayingControlLayout.default
     /// 同一份去掉横竖屏切换的(不能手动转的画布上用),跟着一起解。
@@ -17372,7 +17372,7 @@ private enum NowPlayingControlLayoutCache {
 /// Keeps the existing SwiftUI `Menu` interaction and visual design, while using
 /// an equatable update boundary to stop unrelated parent updates from rebuilding
 /// the menu hierarchy and resetting its internal scroll position.
-private struct NowPlayingMoreMenuItems: View, @MainActor Equatable {
+fileprivate struct NowPlayingMoreMenuItems: View, @MainActor Equatable {
     let snapshot: NowPlayingMoreMenuSnapshot
     @Binding var barToolColumn: Bool
     @Binding var lyricsFontScale: Double
@@ -18205,7 +18205,7 @@ private struct NowPlayingMoreMenuItems: View, @MainActor Equatable {
 
 }
 
-private struct NowPlayingMoreMenuLabel: View {
+fileprivate struct NowPlayingMoreMenuLabel: View {
     let immersiveChrome: Bool
     let chromeGlass: NowPlayingChromeGlass
     var plainLabel: NowPlayingMoreMenuPlainLabel?
@@ -18282,7 +18282,7 @@ private struct NowPlayingMoreMenuLabel: View {
 /// 「更多」里的均衡器子菜单:第一项「关闭」,往下是预设(与均衡器页的卡片同序),
 /// 最后一项打开完整的均衡器页。自己读 `EqualizerService`,开关、换预设只重画这一小块,
 /// 不经过外层那份菜单快照。
-private struct NowPlayingEqualizerMenu: View {
+fileprivate struct NowPlayingEqualizerMenu: View {
     let eq: EqualizerService
     let isBypassed: Bool
     let onAdjust: () -> Void
@@ -18344,7 +18344,7 @@ private struct NowPlayingEqualizerMenu: View {
 
 /// 惰性歌词列表的一格:只存怎么建这一行,真正排到屏幕上才调用(见 `lyricRowCells`)。
 /// `isLive` 为假时只占一个空位,见 `LyricsScrollView.lazyRowFloor`。
-private struct DeferredLyricRowCell<Content: View>: View {
+fileprivate struct DeferredLyricRowCell<Content: View>: View {
     let isLive: Bool
     let placeholderHeight: CGFloat
     let content: () -> Content
@@ -18385,7 +18385,7 @@ enum DebugLyricRowBuildCounter {
 #endif
 
 /// 歌词各行的竖排容器:行数多时惰性排版,只建屏幕附近的行(见 `LyricsScrollView.usesLazyRows`)。
-private struct LyricsRowStack<Content: View>: View {
+fileprivate struct LyricsRowStack<Content: View>: View {
     let isLazy: Bool
     let spacing: CGFloat
     @ViewBuilder let content: Content
@@ -18399,7 +18399,7 @@ private struct LyricsRowStack<Content: View>: View {
     }
 }
 
-private struct LyricsPulseScale: ViewModifier {
+fileprivate struct LyricsPulseScale: ViewModifier {
     let isActive: Bool
     let isEnabled: Bool
     let anchor: UnitPoint
@@ -18421,7 +18421,7 @@ private struct LyricsPulseScale: ViewModifier {
 /// emphasis animates. `scaleEffect` deliberately does not affect SwiftUI layout;
 /// without this stable envelope a wrapped active row can draw outside its
 /// measured frame even though its layout never moved.
-private struct LyricsScaleEnvelopeLayout: Layout {
+fileprivate struct LyricsScaleEnvelopeLayout: Layout {
     let maximumScale: CGFloat
     let horizontalAnchor: UnitPoint
 
@@ -18524,7 +18524,7 @@ extension LyricsAITranslationReadiness {
 /// 之前空歌词只是"还不知道", 直接落到"暂无歌词 + 去刮削"等于每首需要联网
 /// 取词的歌都先谎报一次没有歌词。骨架本身延迟淡入, 本地缓存命中的那几十
 /// 毫秒里不会闪一下。
-private struct LyricsLoadingSkeleton: View {
+fileprivate struct LyricsLoadingSkeleton: View {
     let alignment: PlayerLyricsAlignment
     let tint: Color
     let layoutDirection: LayoutDirection
@@ -18580,7 +18580,7 @@ private struct LyricsLoadingSkeleton: View {
 
 /// 电台这一次听了多久。单独一层:播放时钟只让这一小块重画,不再带着整个电台版面每 0.5 秒重算;
 /// 收进休眠时也不读时钟(#322)。
-private struct LiveRadioElapsedTime: View {
+fileprivate struct LiveRadioElapsedTime: View {
     @Environment(AudioPlayerService.self) private var player
     @Environment(\.playerSurfaceIsAwake) private var surfaceIsAwake
     @State private var clock = PlayerClockSnapshot()
@@ -18596,7 +18596,7 @@ private struct LiveRadioElapsedTime: View {
 }
 
 /// 暂停后的歌词定位刷新只依赖这一层的 currentTime/isPlaying 读取。
-private struct LyricsPausedTimeObserver: View {
+fileprivate struct LyricsPausedTimeObserver: View {
     let player: AudioPlayerService
     let isEnabled: Bool
     let onPausedTick: () -> Void
@@ -18615,7 +18615,7 @@ private struct LyricsPausedTimeObserver: View {
 
 /// 竖屏封面模式进度条上面那几行歌词: 行数与字号按「播放页样式与按钮」里的设置。
 /// 字号只在这一层读, 拖字号滑块不牵动整个播放页重算。
-private struct NowPlayingArtworkLyricPreview: View {
+fileprivate struct NowPlayingArtworkLyricPreview: View {
     let lyrics: [LyricLine]
     let player: AudioPlayerService
     let songID: String?
@@ -18705,7 +18705,7 @@ struct NowPlayingArtworkLyricSlot: View {
 /// 不能让它跟着时间每几百毫秒重算一遍。所以照 `LyricsScrollView` 的办法把
 /// 时间读取整个关在这棵小子树里: 外面只传进不随播放进度变化的入参, 显示状态
 /// 是本 view 自己的 `@State`。
-private struct NowPlayingLyricPreview: View {
+fileprivate struct NowPlayingLyricPreview: View {
     let lyrics: [LyricLine]
     let player: AudioPlayerService
     let songID: String?
@@ -18742,7 +18742,7 @@ private struct NowPlayingLyricPreview: View {
     private static let maximumPollInterval: TimeInterval = 0.25
     private static let lookahead: TimeInterval = 0.25
 
-    private struct FollowIdentity: Hashable {
+    fileprivate struct FollowIdentity: Hashable {
         let songID: String?
         let lyricsRevision: UInt
         let isPlaying: Bool
@@ -18851,7 +18851,7 @@ private struct NowPlayingLyricPreview: View {
         }
     }
 
-    private struct RowItem: Identifiable {
+    fileprivate struct RowItem: Identifiable {
         let id: String
         let row: NowPlayingLyricPreviewPolicy.Row
     }
@@ -18996,7 +18996,7 @@ private struct NowPlayingLyricPreview: View {
 }
 
 /// 间奏里那一行的标签:两侧各一个音符,轻轻地明暗起伏;暂停、减弱动效时静止。
-private struct NowPlayingInstrumentalLabel: View {
+fileprivate struct NowPlayingInstrumentalLabel: View {
     let font: Font
     let tint: Color
     let isAnimating: Bool
@@ -19133,16 +19133,16 @@ struct LyricsBrowseTimeline: View {
 }
 
 @MainActor
-private final class LyricsVisualPositionRestoration {
+fileprivate final class LyricsVisualPositionRestoration {
     var isRestoring = false
 }
 
 @MainActor @Observable
-private final class LyricsVisualPlaybackSnapshot {
+fileprivate final class LyricsVisualPlaybackSnapshot {
     var time: TimeInterval = 0
 }
 
-private struct LyricsViewportFadeKey: EnvironmentKey {
+fileprivate struct LyricsViewportFadeKey: EnvironmentKey {
     static let defaultValue: NowPlayingCompactLandscapeLayoutPolicy.LyricsViewportFade? = nil
 }
 
@@ -19156,7 +19156,7 @@ private extension EnvironmentValues {
 
 /// 歌词列表上下的渐隐。默认按栏高的 12% 渐隐;手机横屏全屏歌词给了定高渐隐时按它画:圆钮排在时
 /// 顶上躲开它,藏起来后只留一小段。渐隐经环境值传进来、只有这一层读,圆钮显隐不会让整份歌词重算。
-private struct LyricsViewportFadeMask: View {
+fileprivate struct LyricsViewportFadeMask: View {
     @Environment(\.lyricsViewportFade) private var fade
 
     var body: some View {
@@ -19186,7 +19186,7 @@ private struct LyricsViewportFadeMask: View {
 }
 
 /// 歌词栏顶上那排小标签(评论、翻译进度)离栏顶的距离,圆钮排压在栏顶上时躲到它下面。同样只有这一层读环境值。
-private struct LyricsAccessoryTopInset: ViewModifier {
+fileprivate struct LyricsAccessoryTopInset: ViewModifier {
     @Environment(\.lyricsViewportFade) private var fade
 
     func body(content: Content) -> some View {
@@ -19198,14 +19198,14 @@ private struct LyricsAccessoryTopInset: ViewModifier {
 }
 
 /// 手机横屏歌词栏这一次怎么摆:让开遮挡区的内边距、全屏歌词的定高渐隐(其它时候为 nil)与内屏放大的字号。
-private struct CompactLandscapeLyricsPaneStyle {
+fileprivate struct CompactLandscapeLyricsPaneStyle {
     var insets = EdgeInsets()
     var fade: NowPlayingCompactLandscapeLayoutPolicy.LyricsViewportFade?
     var fontScale: Double = 1
 }
 
 /// 手机横屏全屏歌词时顶上那排圆钮的显隐:藏起来时不挡点按(点歌词空白才叫得出来),读屏也跳过。
-private struct LandscapeChromeVisibility: ViewModifier {
+fileprivate struct LandscapeChromeVisibility: ViewModifier {
     let isVisible: Bool
 
     func body(content: Content) -> some View {
@@ -20044,7 +20044,7 @@ struct LyricsScrollView: View, @MainActor Equatable {
     }
 
     @MainActor
-    private final class LyricScrollRestoreState {
+    fileprivate final class LyricScrollRestoreState {
         fileprivate struct Key: Equatable {
             let songID: String?
             let lyricsRevision: UInt
@@ -21318,7 +21318,7 @@ struct LyricsScrollView: View, @MainActor Equatable {
 /// 歌词页右上角的翻译状态。状态刚出现或变化时展开成「图标 + 说明」，停一会儿
 /// 自动收成只剩图标的小圆片，不再一直压着歌词；点图标再展开。图标的颜色区分
 /// 成功、退回、失败与需要处理。需要处理的状态展开后，点说明才执行动作。
-private struct LyricsTranslationStatusChip: View {
+fileprivate struct LyricsTranslationStatusChip: View {
     let activity: LyricsTranslationActivity
     /// 每次点到标签都先报给歌词页，挡掉同一下的「点空白回封面」。
     let onInteraction: () -> Void
@@ -21332,9 +21332,9 @@ private struct LyricsTranslationStatusChip: View {
 
     private var localModel: LocalLyricsTranslationService { .shared }
 
-    private enum Tone { case success, warning, failure, progress, action }
+    fileprivate enum Tone { case success, warning, failure, progress, action }
 
-    private struct Status {
+    fileprivate struct Status {
         /// 同一个 key 视为同一状态：下载百分比跳动不会反复展开。
         let key: String
         let title: String
@@ -21343,7 +21343,7 @@ private struct LyricsTranslationStatusChip: View {
         let action: (() -> Void)?
     }
 
-    private struct RevealIdentity: Hashable {
+    fileprivate struct RevealIdentity: Hashable {
         let key: String?
         let generation: Int
     }
@@ -21555,7 +21555,7 @@ private struct LyricsTranslationStatusChip: View {
 
 /// 播放页下拉收起手势的起点与认出的方向。不可观察：拖动时每一帧都写。
 @MainActor
-private final class NowPlayingMinimizeDragActivity {
+fileprivate final class NowPlayingMinimizeDragActivity {
     var startLocation: CGPoint?
     var axis: NowPlayingDismissGesturePolicy.Axis?
 }
@@ -21842,7 +21842,7 @@ struct NowPlayingStatusLine: View {
         .flatMap(Int.init)
     #endif
 
-    private struct Output: Equatable {
+    fileprivate struct Output: Equatable {
         let symbol: String
         let name: String
     }
@@ -22302,7 +22302,7 @@ struct MusicVideoPreparationBadge: View {
 }
 
 /// `sheet(item:)` needs an identifiable value; a station id is one.
-private struct RadioDetailSheetID: Identifiable {
+fileprivate struct RadioDetailSheetID: Identifiable {
     let id: String
 }
 
@@ -22319,13 +22319,13 @@ private extension View {
     }
 }
 
-private struct PlayerLyricsViewport {
+fileprivate struct PlayerLyricsViewport {
     var bounds: Anchor<CGRect>
     var collapsesChromeOnScroll: Bool
     var allowsInteraction: Bool
 }
 
-private struct PlayerLyricsViewportKey: PreferenceKey {
+fileprivate struct PlayerLyricsViewportKey: PreferenceKey {
     static var defaultValue: PlayerLyricsViewport? { nil }
 
     static func reduce(value: inout PlayerLyricsViewport?, nextValue: () -> PlayerLyricsViewport?) {
@@ -22391,7 +22391,7 @@ struct PlayerLyricsViewportOverlay<Lyrics: View>: ViewModifier {
 }
 
 /// 保持封面中段与紧凑歌词顶栏常驻，切换透明度、点击命中与无障碍可见性。
-private struct NowPlayingMiddlePaneVisibility: ViewModifier {
+fileprivate struct NowPlayingMiddlePaneVisibility: ViewModifier {
     let presentation: NowPlayingLyricsPresentation
     let showsWhenLyricsVisible: Bool
     let reduceMotion: Bool
@@ -22414,7 +22414,7 @@ private struct NowPlayingMiddlePaneVisibility: ViewModifier {
 }
 
 /// 铺满封面下沿延伸色场的显隐修饰符：切歌词时直接在合成器淡出，不随整页重算拆建底图。
-private struct NowPlayingCoverExtensionVisibility: ViewModifier {
+fileprivate struct NowPlayingCoverExtensionVisibility: ViewModifier {
     let presentation: NowPlayingLyricsPresentation?
     let reduceMotion: Bool
 
@@ -22437,7 +22437,7 @@ private struct NowPlayingCoverExtensionVisibility: ViewModifier {
 }
 
 #if os(iOS)
-private struct NowPlayingAlbumTransitionSourceHost: View, @MainActor Equatable {
+fileprivate struct NowPlayingAlbumTransitionSourceHost: View, @MainActor Equatable {
     let song: Song?
     let rect: CGRect
     let cornerRadius: CGFloat
@@ -22475,7 +22475,7 @@ private struct NowPlayingAlbumTransitionSourceHost: View, @MainActor Equatable {
 #endif
 
 /// 常驻歌词的显隐。做成修饰符：显隐变化只重算这一层，里面的歌词列表不跟着重建。
-private struct PlayerLyricsSurfaceVisibility: ViewModifier {
+fileprivate struct PlayerLyricsSurfaceVisibility: ViewModifier {
     let presentation: NowPlayingLyricsPresentation?
     let isVisible: Bool
     let hasViewport: Bool
@@ -22501,7 +22501,7 @@ private struct PlayerLyricsSurfaceVisibility: ViewModifier {
     }
 }
 
-private struct PlayerLyricsRetainedSurface<Lyrics: View>: View {
+fileprivate struct PlayerLyricsRetainedSurface<Lyrics: View>: View {
     struct Viewport: Equatable {
         var rect: CGRect
         var collapsesChrome: Bool
@@ -22553,7 +22553,7 @@ private struct PlayerLyricsRetainedSurface<Lyrics: View>: View {
 
 /// 播放页按尺寸选的构图:竖版 / 手机横屏骨架 / iPad 双栏,以及 Duo 内屏的分栏与桌面半折。
 /// 歌词、MV 这些由用户切换的模式不在里面 —— 它们有自己的过渡。
-private struct NowPlayingCanvasKey: Equatable {
+fileprivate struct NowPlayingCanvasKey: Equatable {
     var layoutMode: NowPlayingPlayerLayoutMode
     var arrangement: NowPlayingArrangement?
 
@@ -22565,7 +22565,7 @@ private struct NowPlayingCanvasKey: Equatable {
 }
 
 /// 播放页几副构图里共有的主元素。换构图时同一个元素从旧位置滑到新位置。
-private enum NowPlayingLayoutElement: Hashable {
+fileprivate enum NowPlayingLayoutElement: Hashable {
     /// 歌名那一块(歌名、艺人)。只对齐左上角,不插值尺寸 —— 两边字号不同,插值宽度会让字一路折行。
     case songHeading
     case progress
@@ -22578,7 +22578,7 @@ private extension View {
     }
 }
 
-private struct NowPlayingMatchedLayoutElement: ViewModifier {
+fileprivate struct NowPlayingMatchedLayoutElement: ViewModifier {
     let element: NowPlayingLayoutElement
     let namespace: Namespace.ID
 
@@ -22621,7 +22621,7 @@ extension View {
 }
 
 /// 有声视频切换键:有地方时图标加字,封面小时只留图标。
-private struct SpokenWordVideoToggleLabelStyle: LabelStyle {
+fileprivate struct SpokenWordVideoToggleLabelStyle: LabelStyle {
     let iconOnly: Bool
 
     @ViewBuilder
